@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Προσβασιμότητας</title>
+    <style>
+        body { background-color: #EAEAE0; color: #333333; font-family: 'Segoe UI', Tahoma, sans-serif; line-height: 1.6; font-size: 18px; margin: 0; padding: 0; display: flex; height: 100vh; width: 100vw; justify-content: center; align-items: center; }
+        .container { width: 100%; max-width: 1000px; height: 100vh; background-color: #F0F0E8; display: flex; flex-direction: column; box-sizing: border-box; box-shadow: 0 0 20px rgba(0,0,0,0.1); }
+        
+        #login-screen { text-align: center; margin: auto; width: 100%; padding: 20px; }
+        #login-screen input { width: 80%; padding: 12px; font-size: 18px; margin-bottom: 15px; border-radius: 6px; border: 1px solid #ccc; text-align: center; }
+        
+        #app-layout { display: none; flex-direction: row; height: 100%; width: 100%; }
+        
+        /* Sidebar & Logout */
+        #sidebar { width: 30%; background-color: #DCDCDC; padding: 20px; overflow-y: auto; border-right: 2px solid #ccc; position: relative; }
+        .contact { background-color: white; padding: 15px; margin-bottom: 10px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .contact:hover { background-color: #4A90E2; color: white; }
+        .contact.active { background-color: #4A90E2; color: white; }
+        
+        .logout-btn { width: 100%; background-color: #E74C3C; color: white; border: none; padding: 10px; font-size: 16px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-bottom: 20px; transition: 0.2s; }
+        .logout-btn:hover { background-color: #C0392B; }
+
+        /* Main Chat */
+        #chat-screen { width: 70%; display: flex; flex-direction: column; padding: 20px; background-color: #F0F0E8; } 
+        .messages-area { flex-grow: 1; background-color: #FAFAF8; border-radius: 8px; padding: 15px; margin-bottom: 10px; overflow-y: auto; border: 1px solid #ccc; }
+        .message { background-color: #E2E8F0; padding: 10px 15px; border-radius: 8px; margin-bottom: 15px; }
+        .sender-name { font-weight: bold; color: #4A90E2; margin-bottom: 5px; display: block; font-size: 16px; }
+        
+        /* ΝΕΟ: Εργαλεία Σύνταξης (Draft Tools) */
+        .draft-tools { display: none; gap: 10px; margin-bottom: 10px; }
+        .draft-tools button { padding: 8px 12px; font-size: 14px; background-color: #8E44AD; border-radius: 6px; border: none; color: white; cursor: pointer; font-weight: bold; }
+        .draft-tools button:hover { opacity: 0.8; }
+        
+        /* ΝΕΟ: Κουτί Προεπισκόπησης AI */
+        #draft-preview-box { display: none; background-color: #FFF3CD; border: 2px solid #FFC107; padding: 15px; border-radius: 8px; margin-bottom: 10px; }
+        #draft-preview-text { font-weight: bold; margin-bottom: 10px; display: block; font-style: italic; }
+        .preview-actions { display: flex; gap: 10px; }
+        .preview-actions button { padding: 8px 12px; font-size: 14px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; color: white; }
+        .btn-accept { background-color: #27AE60; }
+        .btn-retry { background-color: #F39C12; }
+        .btn-cancel { background-color: #E74C3C; }
+
+        /* Standard Tools */
+        .ai-tools { margin-top: 10px; display: flex; gap: 10px; flex-wrap: wrap; }
+        button { transition: 0.2s; }
+        .ai-tools button { padding: 10px 15px; font-size: 15px; border: none; border-radius: 6px; cursor: pointer; color: white; font-weight: bold; }
+        button.simplify-btn { background-color: #50C878; }
+        button.bullet-btn { background-color: #F5A623; }
+        button.audio-btn { background-color: #9B59B6; width: 100%; margin-top: 15px; }
+        
+        .input-area { display: flex; gap: 10px; margin-bottom: 10px; }
+        input[type="text"] { flex-grow: 1; padding: 12px; font-size: 16px; border-radius: 6px; border: 1px solid #ccc; }
+        .ai-response { background-color: #e6ffed; padding: 15px; margin-top: 10px; border-radius: 8px; border: 2px solid #50C878; }
+        mark.highlight { background-color: #FFF066; padding: 3px 6px; border-radius: 6px; font-weight: bold; color: #000; cursor: pointer; display: inline-block; }
+        mark.highlight:hover { background-color: #FFD700; transform: scale(1.08); }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <div id="login-screen">
+            <h2>Καλώς ήρθατε</h2>
+            <p id="auth-message" style="font-weight: bold;">Παρακαλώ συνδεθείτε ή κάντε εγγραφή.</p>
+            <input type="text" id="usernameInput" placeholder="Όνομα Χρήστη (Username)">
+            <input type="password" id="passwordInput" placeholder="Κωδικός Πρόσβασης">
+            <br>
+            <div style="display: flex; justify-content: center; gap: 10px; margin-top: 10px;">
+                <button style="background-color: #4A90E2; width: 40%; font-size: 18px; padding: 15px; border:none; color:white; border-radius:6px; cursor:pointer;" onclick="handleAuth('login')">Σύνδεση</button>
+                <button style="background-color: #50C878; width: 40%; font-size: 18px; padding: 15px; border:none; color:white; border-radius:6px; cursor:pointer;" onclick="handleAuth('register')">Εγγραφή</button>
+            </div>
+        </div>
+
+        <div id="app-layout">
+            
+            <div id="sidebar">
+                <button class="logout-btn" onclick="logout()">🚪 Αποσύνδεση</button>
+                <h3 style="margin-top: 0;">👤 Επαφές</h3>
+                <div id="contacts-list"></div>
+            </div>
+
+            <div id="chat-screen">
+                <h2 id="welcome-text" style="margin-top: 0; color: gray;">👈 Επιλέξτε μια επαφή για να μιλήσετε</h2>
+                <div class="messages-area" id="messages"></div>
+
+                <div class="draft-tools" id="draft-tools">
+                    <span style="font-size: 14px; color: gray; margin-right: 5px; padding-top: 6px;">Βελτίωση:</span>
+                    <button onclick="requestDraftAI('spellcheck')">✍️ Ορθογραφία</button>
+                    <button onclick="requestDraftAI('formal')">👔 Επίσημο</button>
+                    <button onclick="requestDraftAI('friendly')">🎭 Φιλικό</button>
+                </div>
+
+                <div id="draft-preview-box">
+                    <span style="color: #D35400; font-size: 14px; font-weight: bold;">✨ Πρόταση AI:</span>
+                    <span id="draft-preview-text"></span>
+                    <div class="preview-actions">
+                        <button class="btn-accept" onclick="acceptDraft()">✔️ Αποδοχή</button>
+                        <button class="btn-retry" onclick="retryDraft()">🔄 Άλλη Πρόταση</button>
+                        <button class="btn-cancel" onclick="cancelDraft()">❌ Ακύρωση</button>
+                    </div>
+                </div>
+
+                <div class="input-area">
+                    <input type="text" id="messageInput" placeholder="Γράψε το μήνυμά σου..." disabled>
+                    <button id="sendBtn" style="background-color: #4A90E2; padding: 10px 20px; border:none; color:white; border-radius:6px; font-weight:bold; cursor:pointer;" onclick="sendMessage()" disabled>Αποστολή</button>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        let myUsername = ""; 
+        let currentChatUser = ""; 
+
+        // Μεταβλητές για τον Draft Assistant
+        let originalDraftText = "";
+        let currentDraftType = "";
+
+        const loginScreen = document.getElementById('login-screen');
+        const appLayout = document.getElementById('app-layout');
+        const messagesDiv = document.getElementById('messages');
+        const input = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const contactsList = document.getElementById('contacts-list');
+        const welcomeText = document.getElementById('welcome-text');
+        
+        const draftTools = document.getElementById('draft-tools');
+        const draftPreviewBox = document.getElementById('draft-preview-box');
+        const draftPreviewText = document.getElementById('draft-preview-text');
+
+        window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+
+        // 1. Εγγραφή / Σύνδεση / Αποσύνδεση
+        async function handleAuth(action) {
+            const username = document.getElementById('usernameInput').value.trim();
+            const password = document.getElementById('passwordInput').value.trim();
+            if (!username || !password) return alert("Συμπληρώστε Όνομα και Κωδικό!");
+
+            try {
+                const response = await fetch(`/api/${action}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await response.json();
+
+                if (response.ok) {
+                    if (action === 'register') {
+                        alert("Επιτυχής Εγγραφή! Τώρα πατήστε Σύνδεση.");
+                        document.getElementById('passwordInput').value = "";
+                    } else if (action === 'login') {
+                        myUsername = data.username;
+                        loginScreen.style.display = 'none'; 
+                        appLayout.style.display = 'flex'; 
+                        socket.emit('user_connected', myUsername); 
+                    }
+                } else { alert("❌ " + data.message); }
+            } catch (error) { alert("Πρόβλημα σύνδεσης!"); }
+        }
+
+        function logout() {
+            // Ανανεώνει τη σελίδα, γυρνώντας τον χρήστη στο αρχικό Login
+            window.location.reload();
+        }
+
+        // 2. Φόρτωση Επαφών & Επιλογή
+        socket.on('load_contacts', (usersArray) => {
+            contactsList.innerHTML = "";
+            usersArray.forEach(user => {
+                const div = document.createElement('div');
+                div.className = 'contact';
+                div.innerText = `💬 ${user}`;
+                div.onclick = () => selectUser(user, div);
+                contactsList.appendChild(div);
+            });
+        });
+
+        function selectUser(targetUser, divElement) {
+            currentChatUser = targetUser;
+            welcomeText.innerText = `Μιλάτε με: ${targetUser}`;
+            welcomeText.style.color = "#333";
+            
+            input.disabled = false;
+            sendBtn.disabled = false;
+            draftTools.style.display = "flex"; // Εμφανίζουμε τα εργαλεία draft
+
+            document.querySelectorAll('.contact').forEach(el => el.classList.remove('active'));
+            divElement.classList.add('active');
+
+            socket.emit('fetch_private_chat', { me: myUsername, other: currentChatUser });
+        }
+
+        // 3. Ιστορικό & Αποστολή
+        socket.on('load_history', (historyArray) => {
+            messagesDiv.innerHTML = ""; 
+            historyArray.forEach(msg => displayMessage(msg.sender, msg.text));
+        });
+
+        function sendMessage() {
+            if (input.value.trim() !== '' && currentChatUser !== '') {
+                socket.emit('private_message', { sender: myUsername, receiver: currentChatUser, text: input.value });
+                input.value = '';
+                cancelDraft(); // Κρύβει το παράθυρο προεπισκόπησης αν είναι ανοιχτό
+            }
+        }
+
+        socket.on('receive_private_message', (data) => {
+            if (data.sender === currentChatUser || data.receiver === currentChatUser) {
+                displayMessage(data.sender, data.text);
+            }
+        });
+
+        // --- ΝΕΟ: ΛΕΙΤΟΥΡΓΙΕΣ DRAFT ASSISTANT (Διορθωμένο) ---
+        
+        function requestDraftAI(type) {
+            const currentText = input.value.trim();
+            if (!currentText) return alert("Γράψε πρώτα κάτι στο πεδίο!");
+
+            // Αποθηκεύουμε μόνο τον τύπο (π.χ. 'formal')
+            currentDraftType = type;
+            draftPreviewBox.style.display = 'block';
+            draftPreviewText.innerText = "⏳ Το AI σκέφτεται...";
+            
+            // Στέλνουμε ΠΑΝΤΑ το τωρινό κείμενο που υπάρχει στο κουτάκι!
+            socket.emit('draft_assistant', { text: currentText, type: currentDraftType });
+        }
+
+        socket.on('draft_response', (data) => {
+            draftPreviewText.innerText = data.suggestedText;
+        });
+
+        function acceptDraft() {
+            input.value = draftPreviewText.innerText; // Βάζουμε το διορθωμένο στο πεδίο
+            draftPreviewBox.style.display = 'none'; // Κλείνουμε το κουτί
+        }
+
+        function retryDraft() {
+            // Αν ο χρήστης άλλαξε το κείμενο χειροκίνητα ενώ το κουτί ήταν ανοιχτό, το παίρνουμε κι αυτό!
+            const currentText = input.value.trim(); 
+            draftPreviewText.innerText = "⏳ Το AI ξανασκέφτεται...";
+            socket.emit('draft_assistant', { text: currentText, type: currentDraftType });
+        }
+
+        function cancelDraft() {
+            draftPreviewBox.style.display = 'none';
+        }
+
+        // --- ΠΑΛΙΕΣ ΛΕΙΤΟΥΡΓΙΕΣ AI (Απλοποίηση & Ήχος) ---
+        function displayMessage(sender, text) {
+            const msgElement = document.createElement('div');
+            msgElement.className = 'message';
+            msgElement.innerHTML = `
+                <span class="sender-name">👤 ${sender === myUsername ? 'Εσείς' : sender}</span>
+                <p class="msg-text">${text}</p>
+                <div class="ai-tools">
+                    <button class="simplify-btn" onclick="requestAI(this, 'simplify_request')">✨ Απλοποίηση</button>
+                    <button class="bullet-btn" onclick="requestAI(this, 'bullet_request')">📝 Σημεία (Bullets)</button>
+                </div>
+            `;
+            messagesDiv.appendChild(msgElement);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight; 
+        }
+
+        input.addEventListener("keypress", (e) => { if (e.key === "Enter") { e.preventDefault(); sendMessage(); } });
+
+        function requestAI(button, eventName) {
+            const messageDiv = button.closest('.message');
+            const textToProcess = messageDiv.querySelector('.msg-text').innerText;
+            button.innerText = "⏳ Φορτώνει...";
+            button.disabled = true;
+            socket.emit(eventName, textToProcess);
+            window.currentActiveButton = button;
+        }
+
+        socket.on('ai_response', (data) => {
+            if (window.currentActiveButton) {
+                const messageDiv = window.currentActiveButton.closest('.message');
+                let formattedText = data.text;
+                const matches = [...data.text.matchAll(/\*\s([^\n]+)/g)];
+                matches.forEach(match => {
+                    const word = match[1].trim();
+                    const replaceRegex = new RegExp(`(${word})`, 'gi');
+                    formattedText = formattedText.replace(replaceRegex, `<mark class="highlight" onclick="readSingleWord('$1')">$1</mark>`);
+                });
+                formattedText = formattedText.replace(/\*\*/g, '');
+                const textForAudio = data.text.replace(/[*#_-]/g, '');
+
+                const aiResponseDiv = document.createElement('div');
+                aiResponseDiv.className = 'ai-response';
+                aiResponseDiv.innerHTML = `<strong>🤖 ${data.type}:</strong><br><br>${formattedText.replace(/\n/g, '<br>')}<button class="audio-btn" onclick="toggleReadAloud(this.dataset.text)">🔊 Ανάγνωση</button>`;
+                aiResponseDiv.querySelector('.audio-btn').dataset.text = textForAudio;
+                
+                messageDiv.appendChild(aiResponseDiv);
+                window.currentActiveButton.innerText = "✅ Έτοιμο";
+                window.currentActiveButton = null;
+            }
+        });
+
+        function toggleReadAloud(text) { if (window.speechSynthesis.speaking) { window.speechSynthesis.cancel(); return; } speakText(text); }
+        function readSingleWord(word) { window.speechSynthesis.cancel(); speakText(word); }
+        function speakText(text) {
+            const cleanText = text.replace(/\n/g, ' ').replace(/\s+/g, ' ').trim();
+            if (!cleanText) return;
+            const utterance = new SpeechSynthesisUtterance(cleanText); utterance.lang = 'el-GR'; utterance.rate = 1.0;     
+            const greekVoice = window.speechSynthesis.getVoices().find(v => v.lang.includes('el') || v.name.includes('Greek'));
+            if (greekVoice) utterance.voice = greekVoice; window.speechSynthesis.speak(utterance);
+        }
+    </script>
+</body>
+</html>
