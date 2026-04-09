@@ -2,62 +2,67 @@
 <html lang="el">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Chat Προσβασιμότητας</title>
     <style>
-        body { background-color: #EAEAE0; color: #333333; font-family: 'Segoe UI', Tahoma, sans-serif; line-height: 1.6; font-size: 18px; margin: 0; padding: 0; display: flex; height: 100vh; width: 100vw; justify-content: center; align-items: center; }
+        body { background-color: #EAEAE0; color: #333333; font-family: 'Segoe UI', Tahoma, sans-serif; line-height: 1.6; font-size: 16px; margin: 0; padding: 0; display: flex; height: 100vh; width: 100vw; justify-content: center; align-items: center; }
         .container { width: 100%; max-width: 1000px; height: 100vh; background-color: #F0F0E8; display: flex; flex-direction: column; box-sizing: border-box; box-shadow: 0 0 20px rgba(0,0,0,0.1); }
         
-        #login-screen { text-align: center; margin: auto; width: 100%; padding: 20px; }
-        #login-screen input { width: 80%; padding: 12px; font-size: 18px; margin-bottom: 15px; border-radius: 6px; border: 1px solid #ccc; text-align: center; }
+        #login-screen { text-align: center; margin: auto; width: 100%; padding: 20px; box-sizing: border-box; }
+        #login-screen input { width: 90%; max-width: 300px; padding: 12px; font-size: 16px; margin-bottom: 15px; border-radius: 6px; border: 1px solid #ccc; text-align: center; }
+        .auth-buttons { display: flex; justify-content: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
         
-        #app-layout { display: none; flex-direction: row; height: 100%; width: 100%; }
+        #app-layout { display: none; flex-direction: row; height: 100%; width: 100%; overflow: hidden; }
         
         /* Sidebar */
-        #sidebar { width: 30%; background-color: #DCDCDC; padding: 20px; overflow-y: auto; border-right: 2px solid #ccc; }
-        .contact { background-color: white; padding: 15px; margin-bottom: 10px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
-        .contact:hover { background-color: #4A90E2; color: white; }
-        .contact.active { background-color: #4A90E2; color: white; }
-        .logout-btn { width: 100%; background-color: #E74C3C; color: white; border: none; padding: 10px; font-size: 16px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-bottom: 20px; }
+        #sidebar { width: 30%; background-color: #DCDCDC; padding: 15px; overflow-y: auto; border-right: 2px solid #ccc; box-sizing: border-box; }
+        .contact { background-color: white; padding: 12px; margin-bottom: 10px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .contact:hover, .contact.active { background-color: #4A90E2; color: white; }
+        .logout-btn { width: 100%; background-color: #E74C3C; color: white; border: none; padding: 10px; font-size: 16px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-bottom: 15px; }
         
         /* Game Panel & Scoreboard */
-        .game-panel { background-color: #FFF3CD; padding: 15px; border-radius: 8px; border: 2px solid #FFC107; text-align: center; margin-bottom: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-        .lives-text { font-size: 20px; font-weight: bold; color: #D35400; margin-bottom: 10px; display: block;}
-        .play-btn { background-color: #27AE60; color: white; border: none; padding: 10px; width: 100%; font-size: 16px; font-weight: bold; border-radius: 6px; cursor: pointer; transition: 0.2s; }
-        .play-btn:hover { background-color: #2ECC71; }
-        
-        .scoreboard-panel { background-color: #E8DAEF; padding: 15px; border-radius: 8px; border: 2px solid #9B59B6; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-        .score-item { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 5px; font-size: 15px; color: #4A235A; border-bottom: 1px solid #D2B4DE; padding-bottom: 5px;}
-        .score-item:last-child { border-bottom: none; }
+        .game-panel, .scoreboard-panel { background-color: #FFF3CD; padding: 12px; border-radius: 8px; border: 2px solid #FFC107; text-align: center; margin-bottom: 15px; }
+        .scoreboard-panel { background-color: #E8DAEF; border-color: #9B59B6; }
+        .lives-text { font-size: 18px; font-weight: bold; color: #D35400; margin-bottom: 10px; display: block;}
+        .play-btn { background-color: #27AE60; color: white; border: none; padding: 10px; width: 100%; font-size: 16px; font-weight: bold; border-radius: 6px; cursor: pointer; }
+        .score-item { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 5px; font-size: 14px; color: #4A235A; border-bottom: 1px solid #D2B4DE; padding-bottom: 5px;}
 
         /* Main Chat */
-        #chat-screen { width: 70%; display: flex; flex-direction: column; padding: 20px; background-color: #F0F0E8; position: relative; } 
+        #chat-screen { width: 70%; display: flex; flex-direction: column; padding: 15px; background-color: #F0F0E8; box-sizing: border-box; position: relative; } 
         .messages-area { flex-grow: 1; background-color: #FAFAF8; border-radius: 8px; padding: 15px; margin-bottom: 10px; overflow-y: auto; border: 1px solid #ccc; }
-        .message { background-color: #E2E8F0; padding: 10px 15px; border-radius: 8px; margin-bottom: 15px; }
-        .sender-name { font-weight: bold; color: #4A90E2; margin-bottom: 5px; display: block; font-size: 16px; }
+        .message { background-color: #E2E8F0; padding: 10px 12px; border-radius: 8px; margin-bottom: 15px; }
+        .sender-name { font-weight: bold; color: #4A90E2; margin-bottom: 5px; display: block; font-size: 15px; }
         
         /* Tools */
-        .draft-tools { display: none; gap: 10px; margin-bottom: 10px; }
-        .draft-tools button { padding: 8px 12px; font-size: 14px; background-color: #8E44AD; border-radius: 6px; border: none; color: white; cursor: pointer; font-weight: bold; }
-        #draft-preview-box { display: none; background-color: #E8F8F5; border: 2px solid #1ABC9C; padding: 15px; border-radius: 8px; margin-bottom: 10px; }
-        #draft-preview-text { font-weight: bold; margin-bottom: 10px; display: block; font-style: italic; }
-        .preview-actions { display: flex; gap: 10px; }
-        .preview-actions button { padding: 8px 12px; font-size: 14px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; color: white; }
+        .draft-tools { display: none; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+        .draft-tools button { padding: 6px 10px; font-size: 13px; background-color: #8E44AD; border-radius: 6px; border: none; color: white; cursor: pointer; font-weight: bold; }
+        #draft-preview-box { display: none; background-color: #E8F8F5; border: 2px solid #1ABC9C; padding: 12px; border-radius: 8px; margin-bottom: 10px; }
+        .preview-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px;}
+        .preview-actions button { padding: 6px 10px; font-size: 13px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; color: white; }
         
-        .ai-tools { margin-top: 10px; display: flex; gap: 10px; flex-wrap: wrap; }
-        .ai-tools button { padding: 10px 15px; font-size: 15px; border: none; border-radius: 6px; cursor: pointer; color: white; font-weight: bold; }
-        button.simplify-btn { background-color: #50C878; } button.bullet-btn { background-color: #F5A623; } button.audio-btn { background-color: #9B59B6; width: 100%; margin-top: 15px; }
+        .ai-tools { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+        .ai-tools button { padding: 8px 12px; font-size: 13px; border: none; border-radius: 6px; cursor: pointer; color: white; font-weight: bold; }
+        button.simplify-btn { background-color: #50C878; } button.bullet-btn { background-color: #F5A623; } button.audio-btn { background-color: #9B59B6; width: 100%; margin-top: 10px; }
         
-        .input-area { display: flex; gap: 10px; margin-bottom: 10px; }
+        .input-area { display: flex; gap: 8px; }
         input[type="text"] { flex-grow: 1; padding: 12px; font-size: 16px; border-radius: 6px; border: 1px solid #ccc; }
-        .ai-response { background-color: #e6ffed; padding: 15px; margin-top: 10px; border-radius: 8px; border: 2px solid #50C878; }
-        mark.highlight { background-color: #FFF066; padding: 3px 6px; border-radius: 6px; font-weight: bold; cursor: pointer; display: inline-block; }
+        .ai-response { background-color: #e6ffed; padding: 12px; margin-top: 10px; border-radius: 8px; border: 2px solid #50C878; font-size: 14px; }
+        mark.highlight { background-color: #FFF066; padding: 2px 4px; border-radius: 4px; font-weight: bold; cursor: pointer; }
 
         /* Modal Παιχνιδιού */
-        #game-modal { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 100; flex-direction: column; justify-content: center; align-items: center; }
-        canvas { background-color: #2C3E50; border: 4px solid #ECF0F1; border-radius: 8px; box-shadow: 0 0 20px rgba(0,0,0,0.5); }
+        #game-modal { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 100; flex-direction: column; justify-content: center; align-items: center; }
+        canvas { background-color: #2C3E50; border: 4px solid #ECF0F1; border-radius: 8px; max-width: 95vw; max-height: 50vh; aspect-ratio: 1/1; touch-action: none; }
         .game-controls { margin-top: 15px; color: white; text-align: center; }
         .close-game-btn { background-color: #E74C3C; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-top: 10px; }
+
+        /* ΜΟΝΟ ΓΙΑ ΚΙΝΗΤΑ - Στοίβαγμα των παραθύρων */
+        @media (max-width: 768px) {
+            #app-layout { flex-direction: column; } 
+            #sidebar { width: 100%; height: 35%; border-right: none; border-bottom: 2px solid #ccc; padding: 10px; }
+            #chat-screen { width: 100%; height: 65%; padding: 10px; }
+            .auth-buttons button { width: 100%; } 
+            .desktop-hint { display: none; } /* Κρύβουμε το μήνυμα για το πληκτρολόγιο στα κινητά */
+        }
     </style>
 </head>
 <body>
@@ -68,15 +73,13 @@
             <p id="auth-message" style="font-weight: bold;">Παρακαλώ συνδεθείτε ή κάντε εγγραφή.</p>
             <input type="text" id="usernameInput" placeholder="Όνομα Χρήστη (Username)">
             <input type="password" id="passwordInput" placeholder="Κωδικός Πρόσβασης">
-            <br>
-            <div style="display: flex; justify-content: center; gap: 10px; margin-top: 10px;">
-                <button style="background-color: #4A90E2; width: 40%; font-size: 18px; padding: 15px; border:none; color:white; border-radius:6px; cursor:pointer;" onclick="handleAuth('login')">Σύνδεση</button>
-                <button style="background-color: #50C878; width: 40%; font-size: 18px; padding: 15px; border:none; color:white; border-radius:6px; cursor:pointer;" onclick="handleAuth('register')">Εγγραφή</button>
+            <div class="auth-buttons">
+                <button style="background-color: #4A90E2; font-size: 18px; padding: 12px 20px; border:none; color:white; border-radius:6px; cursor:pointer;" onclick="handleAuth('login')">Σύνδεση</button>
+                <button style="background-color: #50C878; font-size: 18px; padding: 12px 20px; border:none; color:white; border-radius:6px; cursor:pointer;" onclick="handleAuth('register')">Εγγραφή</button>
             </div>
         </div>
 
         <div id="app-layout">
-            
             <div id="sidebar">
                 <button class="logout-btn" onclick="logout()">🚪 Αποσύνδεση</button>
                 
@@ -87,39 +90,40 @@
                 </div>
 
                 <div class="scoreboard-panel">
-                    <h3 style="margin-top: 0; margin-bottom: 10px; color: #8E44AD; text-align: center;">🏆 Top 5 Σκορ</h3>
-                    <div id="scoreboard-list">
-                        </div>
+                    <h3 style="margin-top: 0; margin-bottom: 10px; color: #8E44AD; font-size: 16px;">🏆 Top 5 Σκορ</h3>
+                    <div id="scoreboard-list"></div>
                 </div>
 
-                <h3 style="margin-top: 0;">👤 Χρήστες</h3>
+                <h3 style="margin-top: 0; font-size: 16px;">👤 Χρήστες</h3>
                 <div id="contacts-list"></div>
             </div>
 
             <div id="chat-screen">
                 
                 <div id="game-modal">
-                    <h2 style="color: #F1C40F; margin-top:0;">Snake Game</h2>
+                    <h2 style="color: #F1C40F; margin-top:0; margin-bottom:10px;">Snake Game</h2>
                     <canvas id="gameCanvas" width="400" height="400"></canvas>
+
                     <div class="game-controls">
-                        Παίξε με τα Βελάκια του πληκτρολογίου!<br>Σκορ: <span id="game-score">0</span><br>
+                        <span class="desktop-hint">Παίξε με τα Βελάκια του πληκτρολογίου!<br></span>
+                        <span style="font-size: 14px; color:#ccc;">(Στο κινητό σύρε το δάχτυλό σου πάνω στην οθόνη)</span><br><br>
+                        Σκορ: <span id="game-score" style="font-weight:bold; color:#F1C40F; font-size: 20px;">0</span><br>
                         <button class="close-game-btn" onclick="closeGame()">❌ Κλείσιμο</button>
                     </div>
                 </div>
 
-                <h2 id="welcome-text" style="margin-top: 0; color: gray;">👈 Επιλέξτε έναν χρήστη</h2>
+                <h2 id="welcome-text" style="margin-top: 0; color: gray; font-size: 16px;">👈 Επιλέξτε χρήστη</h2>
                 <div class="messages-area" id="messages"></div>
 
                 <div class="draft-tools" id="draft-tools">
-                    <span style="font-size: 14px; color: gray; margin-right: 5px; padding-top: 6px;">Βελτίωση:</span>
                     <button onclick="requestDraftAI('spellcheck')">✍️ Ορθογραφία</button>
                     <button onclick="requestDraftAI('formal')">👔 Επίσημο</button>
                     <button onclick="requestDraftAI('friendly')">🎭 Φιλικό</button>
                 </div>
 
                 <div id="draft-preview-box">
-                    <span style="color: #16A085; font-size: 14px; font-weight: bold;">✨ Πρόταση AI:</span>
-                    <span id="draft-preview-text"></span>
+                    <span style="color: #16A085; font-size: 13px; font-weight: bold;">✨ Πρόταση AI:</span><br>
+                    <span id="draft-preview-text" style="font-size: 14px;"></span>
                     <div class="preview-actions">
                         <button style="background: #27AE60;" onclick="acceptDraft()">✔️ Αποδοχή</button>
                         <button style="background: #F39C12;" onclick="retryDraft()">🔄 Άλλη</button>
@@ -128,8 +132,8 @@
                 </div>
 
                 <div class="input-area">
-                    <input type="text" id="messageInput" placeholder="Γράψε το μήνυμά σου..." disabled>
-                    <button id="sendBtn" style="background-color: #4A90E2; padding: 10px 20px; border:none; color:white; border-radius:6px; font-weight:bold; cursor:pointer;" onclick="sendMessage()" disabled>Αποστολή</button>
+                    <input type="text" id="messageInput" placeholder="Μήνυμα..." disabled>
+                    <button id="sendBtn" style="background-color: #4A90E2; padding: 10px 15px; border:none; color:white; border-radius:6px; font-weight:bold; cursor:pointer;" onclick="sendMessage()" disabled>Αποστολή</button>
                 </div>
             </div>
         </div>
@@ -137,15 +141,11 @@
 
     <script src="/socket.io/socket.io.js"></script>
     <script>
+        // ... (Ο κώδικας αρχικοποίησης, Auth, Messages και AI παραμένει ο ίδιος) ...
         const socket = io();
-        let myUsername = ""; 
-        let currentChatUser = ""; 
-        let myLives = 0; 
-
-        const loginScreen = document.getElementById('login-screen');
-        const appLayout = document.getElementById('app-layout');
-        const messagesDiv = document.getElementById('messages');
-        const input = document.getElementById('messageInput');
+        let myUsername = ""; let currentChatUser = ""; let myLives = 0; 
+        const loginScreen = document.getElementById('login-screen'); const appLayout = document.getElementById('app-layout');
+        const messagesDiv = document.getElementById('messages'); const input = document.getElementById('messageInput');
         const livesCounter = document.getElementById('lives-counter'); 
 
         window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
@@ -154,21 +154,14 @@
             const username = document.getElementById('usernameInput').value.trim();
             const password = document.getElementById('passwordInput').value.trim();
             if (!username || !password) return alert("Συμπληρώστε Όνομα και Κωδικό!");
-
             try {
                 const res = await fetch(`/api/${action}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) });
                 const data = await res.json();
-
                 if (res.ok) {
-                    if (action === 'register') {
-                        alert("Επιτυχής Εγγραφή! Πατήστε Σύνδεση.");
-                    } else if (action === 'login') {
-                        myUsername = data.username;
-                        myLives = data.lives; 
-                        livesCounter.innerText = myLives; 
-                        loginScreen.style.display = 'none'; 
-                        appLayout.style.display = 'flex'; 
-                        socket.emit('user_connected', myUsername); 
+                    if (action === 'register') alert("Επιτυχής Εγγραφή! Πατήστε Σύνδεση.");
+                    else if (action === 'login') {
+                        myUsername = data.username; myLives = data.lives; livesCounter.innerText = myLives; 
+                        loginScreen.style.display = 'none'; appLayout.style.display = 'flex'; socket.emit('user_connected', myUsername); 
                     }
                 } else alert("❌ " + data.message);
             } catch (err) { alert("Πρόβλημα σύνδεσης!"); }
@@ -176,61 +169,43 @@
 
         function logout() { window.location.reload(); }
 
-        // Φόρτωση Χρηστών
         socket.on('load_contacts', (usersArray) => {
             document.getElementById('contacts-list').innerHTML = "";
             usersArray.forEach(user => {
                 const div = document.createElement('div'); div.className = 'contact'; div.innerText = `💬 ${user}`;
-                div.onclick = () => selectUser(user, div);
-                document.getElementById('contacts-list').appendChild(div);
+                div.onclick = () => selectUser(user, div); document.getElementById('contacts-list').appendChild(div);
             });
         });
 
-        // ΝΕΟ: Ενημέρωση Scoreboard
         socket.on('update_scoreboard', (topUsers) => {
-            const sbList = document.getElementById('scoreboard-list');
-            sbList.innerHTML = "";
+            const sbList = document.getElementById('scoreboard-list'); sbList.innerHTML = "";
             topUsers.forEach((user, index) => {
-                const div = document.createElement('div');
-                div.className = 'score-item';
+                const div = document.createElement('div'); div.className = 'score-item';
                 let medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : '🔹';
-                div.innerHTML = `<span>${medal} ${user.username}</span> <span>${user.highScore}</span>`;
-                sbList.appendChild(div);
+                div.innerHTML = `<span>${medal} ${user.username}</span> <span>${user.highScore}</span>`; sbList.appendChild(div);
             });
         });
 
         function selectUser(targetUser, divElement) {
-            currentChatUser = targetUser;
-            document.getElementById('welcome-text').innerText = `Μιλάτε με: ${targetUser}`;
-            input.disabled = false; document.getElementById('sendBtn').disabled = false;
-            document.getElementById('draft-tools').style.display = "flex";
-            document.querySelectorAll('.contact').forEach(el => el.classList.remove('active'));
-            divElement.classList.add('active');
+            currentChatUser = targetUser; document.getElementById('welcome-text').innerText = `Συνομιλία: ${targetUser}`;
+            input.disabled = false; document.getElementById('sendBtn').disabled = false; document.getElementById('draft-tools').style.display = "flex";
+            document.querySelectorAll('.contact').forEach(el => el.classList.remove('active')); divElement.classList.add('active');
             socket.emit('fetch_private_chat', { me: myUsername, other: currentChatUser });
         }
 
-        socket.on('load_history', (historyArray) => {
-            messagesDiv.innerHTML = ""; historyArray.forEach(msg => displayMessage(msg.sender, msg.text));
-        });
+        socket.on('load_history', (historyArray) => { messagesDiv.innerHTML = ""; historyArray.forEach(msg => displayMessage(msg.sender, msg.text)); });
 
         function sendMessage() {
             if (input.value.trim() !== '' && currentChatUser !== '') {
                 const textToSend = input.value;
                 socket.emit('private_message', { sender: myUsername, receiver: currentChatUser, text: textToSend });
                 socket.emit('check_spelling_reward', { username: myUsername, text: textToSend });
-                input.value = '';
-                cancelDraft(); 
+                input.value = ''; cancelDraft(); 
             }
         }
 
-        socket.on('reward_won', (newLives) => {
-            myLives = newLives; livesCounter.innerText = myLives;
-            alert("🎉 ΜΠΡΑΒΟ! Έγραψες άψογα! Κέρδισες +1 Ζωή για το φιδάκι!");
-        });
-
-        socket.on('receive_private_message', (data) => {
-            if (data.sender === currentChatUser || data.receiver === currentChatUser) displayMessage(data.sender, data.text);
-        });
+        socket.on('reward_won', (newLives) => { myLives = newLives; livesCounter.innerText = myLives; alert("🎉 ΜΠΡΑΒΟ! Έγραψες άψογα! Κέρδισες +1 Ζωή!"); });
+        socket.on('receive_private_message', (data) => { if (data.sender === currentChatUser || data.receiver === currentChatUser) displayMessage(data.sender, data.text); });
 
         function displayMessage(sender, text) {
             const msgElement = document.createElement('div'); msgElement.className = 'message';
@@ -241,56 +216,39 @@
         input.addEventListener("keypress", (e) => { if (e.key === "Enter") { e.preventDefault(); sendMessage(); } });
 
 
-        // --- SNAKE GAME ---
+        // --- SNAKE GAME (PC & TOUCH/SWIPE READY) ---
         let snakeCanvas, ctx, gameLoop, snake, food, dx, dy, score;
         
         function requestPlayGame() { socket.emit('use_life', myUsername); }
-        socket.on('no_lives', () => alert("❌ Δεν έχεις άλλες ζωές! Γράψε σωστά μηνύματα (πάνω από 5 λέξεις) για να κερδίσεις!"));
+        socket.on('no_lives', () => alert("❌ Δεν έχεις άλλες ζωές! Γράψε σωστά μηνύματα για να κερδίσεις!"));
         socket.on('lives_updated', (newLives) => { myLives = newLives; livesCounter.innerText = myLives; });
         socket.on('start_game_now', () => { document.getElementById('game-modal').style.display = 'flex'; initGame(); });
 
-        function closeGame() {
-            document.getElementById('game-modal').style.display = 'none';
-            if (gameLoop) clearInterval(gameLoop);
-        }
+        function closeGame() { document.getElementById('game-modal').style.display = 'none'; if (gameLoop) clearInterval(gameLoop); }
 
         function initGame() {
             snakeCanvas = document.getElementById("gameCanvas"); ctx = snakeCanvas.getContext("2d");
-            snake = [{x: 200, y: 200}]; score = 0; dx = 20; dy = 0; 
-            document.getElementById('game-score').innerText = score;
-            spawnFood();
-            if(gameLoop) clearInterval(gameLoop);
-            gameLoop = setInterval(updateGame, 130); // Λίγο πιο γρήγορο για περισσότερη πλάκα!
+            snake = [{x: 200, y: 200}]; score = 0; dx = 20; dy = 0; document.getElementById('game-score').innerText = score;
+            spawnFood(); if(gameLoop) clearInterval(gameLoop); gameLoop = setInterval(updateGame, 130); 
         }
 
         function spawnFood() { food = { x: Math.floor(Math.random() * 20) * 20, y: Math.floor(Math.random() * 20) * 20 }; }
 
         function updateGame() {
             const head = {x: snake[0].x + dx, y: snake[0].y + dy};
-
             if (head.x < 0 || head.x >= 400 || head.y < 0 || head.y >= 400) return gameOver();
             for (let i = 0; i < snake.length; i++) { if (head.x === snake[i].x && head.y === snake[i].y) return gameOver(); }
-
             snake.unshift(head); 
-
-            if (head.x === food.x && head.y === food.y) {
-                score += 10; document.getElementById('game-score').innerText = score; spawnFood();
-            } else { snake.pop(); }
-
-            ctx.clearRect(0, 0, 400, 400);
-            ctx.fillStyle = "#E74C3C"; ctx.fillRect(food.x, food.y, 20, 20);
-            ctx.fillStyle = "#2ECC71"; snake.forEach(part => ctx.fillRect(part.x, part.y, 19, 19));
+            if (head.x === food.x && head.y === food.y) { score += 10; document.getElementById('game-score').innerText = score; spawnFood(); } else { snake.pop(); }
+            ctx.clearRect(0, 0, 400, 400); ctx.fillStyle = "#E74C3C"; ctx.fillRect(food.x, food.y, 20, 20); ctx.fillStyle = "#2ECC71"; snake.forEach(part => ctx.fillRect(part.x, part.y, 19, 19));
         }
 
         function gameOver() {
-            clearInterval(gameLoop);
-            ctx.fillStyle = "white"; ctx.font = "30px Arial"; ctx.textAlign = "center";
-            ctx.fillText("Game Over!", 200, 200);
-            
-            // ΝΕΟ: Στέλνουμε το τελικό σκορ στον Server!
+            clearInterval(gameLoop); ctx.fillStyle = "white"; ctx.font = "30px Arial"; ctx.textAlign = "center"; ctx.fillText("Game Over!", 200, 200);
             socket.emit('submit_score', { username: myUsername, score: score });
         }
 
+        // 1. Έλεγχος με Πληκτρολόγιο (Για Υπολογιστή)
         document.addEventListener("keydown", (e) => {
             if (document.getElementById('game-modal').style.display === 'flex') {
                 if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].indexOf(e.code) > -1) e.preventDefault(); 
@@ -301,29 +259,63 @@
             }
         });
 
-        // --- DRAFT KAI AI TOOLS ---
+        // 2. ΝΕΟ: Έλεγχος με Αφή / Swipe (Για Κινητά)
+        let touchStartX = 0;
+        let touchStartY = 0;
+        const gameCanvasObj = document.getElementById('gameCanvas');
+
+        gameCanvasObj.addEventListener('touchstart', function(e) {
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
+            e.preventDefault(); // Εμποδίζει το κινητό να κάνει scroll κάτω όσο παίζεις
+        }, {passive: false});
+
+        gameCanvasObj.addEventListener('touchmove', function(e) {
+            e.preventDefault(); // Κρατάει την οθόνη σταθερή στο swipe
+        }, {passive: false});
+
+        gameCanvasObj.addEventListener('touchend', function(e) {
+            let touchEndX = e.changedTouches[0].screenX;
+            let touchEndY = e.changedTouches[0].screenY;
+            handleSwipe(touchStartX, touchStartY, touchEndX, touchEndY);
+        }, {passive: false});
+
+        function handleSwipe(startX, startY, endX, endY) {
+            let diffX = endX - startX;
+            let diffY = endY - startY;
+            
+            // Αν το swipe ήταν πολύ μικρό (πάτημα), το αγνοούμε
+            if (Math.abs(diffX) < 10 && Math.abs(diffY) < 10) return;
+
+            // Ελέγχουμε αν η κίνηση ήταν πιο πολύ Οριζόντια ή πιο πολύ Κάθετη
+            if (Math.abs(diffX) > Math.abs(diffY)) {
+                // Οριζόντια
+                if (diffX > 0 && dx === 0) { dx = 20; dy = 0; } // Δεξιά
+                else if (diffX < 0 && dx === 0) { dx = -20; dy = 0; } // Αριστερά
+            } else {
+                // Κάθετη
+                if (diffY > 0 && dy === 0) { dx = 0; dy = 20; } // Κάτω
+                else if (diffY < 0 && dy === 0) { dx = 0; dy = -20; } // Πάνω
+            }
+        }
+
+        // --- DRAFT & AI TOOLS ---
         let currentDraftType = "", originalDraftText = "";
         function requestDraftAI(type) {
             const t = input.value.trim(); if (!t) return alert("Γράψε κάτι πρώτα!");
-            currentDraftType = type; document.getElementById('draft-preview-box').style.display = 'block';
-            document.getElementById('draft-preview-text').innerText = "⏳ Το AI σκέφτεται...";
+            currentDraftType = type; document.getElementById('draft-preview-box').style.display = 'block'; document.getElementById('draft-preview-text').innerText = "⏳ Το AI σκέφτεται...";
             socket.emit('draft_assistant', { text: t, type: currentDraftType });
         }
         socket.on('draft_response', (data) => document.getElementById('draft-preview-text').innerText = data.suggestedText);
         function acceptDraft() { input.value = document.getElementById('draft-preview-text').innerText; cancelDraft(); }
         function retryDraft() { document.getElementById('draft-preview-text').innerText = "⏳ Το AI ξανασκέφτεται..."; socket.emit('draft_assistant', { text: input.value.trim(), type: currentDraftType }); }
         function cancelDraft() { document.getElementById('draft-preview-box').style.display = 'none'; }
-
-        function requestAI(button, eventName) {
-            const msgDiv = button.closest('.message'); button.innerText = "⏳ Φορτώνει..."; button.disabled = true;
-            socket.emit(eventName, msgDiv.querySelector('.msg-text').innerText); window.currentActiveButton = button;
-        }
+        function requestAI(button, eventName) { const msgDiv = button.closest('.message'); button.innerText = "⏳ Φορτώνει..."; button.disabled = true; socket.emit(eventName, msgDiv.querySelector('.msg-text').innerText); window.currentActiveButton = button; }
         socket.on('ai_response', (data) => {
             if (window.currentActiveButton) {
                 const msgDiv = window.currentActiveButton.closest('.message'); let formattedText = data.text;
                 [...data.text.matchAll(/\*\s([^\n]+)/g)].forEach(match => formattedText = formattedText.replace(new RegExp(`(${match[1].trim()})`, 'gi'), `<mark class="highlight" onclick="readSingleWord('$1')">$1</mark>`));
-                formattedText = formattedText.replace(/\*\*/g, '');
-                const aiResponseDiv = document.createElement('div'); aiResponseDiv.className = 'ai-response';
+                formattedText = formattedText.replace(/\*\*/g, ''); const aiResponseDiv = document.createElement('div'); aiResponseDiv.className = 'ai-response';
                 aiResponseDiv.innerHTML = `<strong>🤖 ${data.type}:</strong><br><br>${formattedText.replace(/\n/g, '<br>')}<button class="audio-btn" onclick="toggleReadAloud(this.dataset.text)">🔊 Ανάγνωση</button>`;
                 aiResponseDiv.querySelector('.audio-btn').dataset.text = data.text.replace(/[*#_-]/g, '');
                 msgDiv.appendChild(aiResponseDiv); window.currentActiveButton.innerText = "✅ Έτοιμο"; window.currentActiveButton = null;
