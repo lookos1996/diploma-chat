@@ -13,54 +13,56 @@
         
         #app-layout { display: none; flex-direction: row; height: 100%; width: 100%; }
         
-        /* Sidebar & Logout */
-        #sidebar { width: 30%; background-color: #DCDCDC; padding: 20px; overflow-y: auto; border-right: 2px solid #ccc; position: relative; }
+        /* Sidebar */
+        #sidebar { width: 30%; background-color: #DCDCDC; padding: 20px; overflow-y: auto; border-right: 2px solid #ccc; }
         .contact { background-color: white; padding: 15px; margin-bottom: 10px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
         .contact:hover { background-color: #4A90E2; color: white; }
         .contact.active { background-color: #4A90E2; color: white; }
+        .logout-btn { width: 100%; background-color: #E74C3C; color: white; border: none; padding: 10px; font-size: 16px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-bottom: 20px; }
         
-        .logout-btn { width: 100%; background-color: #E74C3C; color: white; border: none; padding: 10px; font-size: 16px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-bottom: 20px; transition: 0.2s; }
-        .logout-btn:hover { background-color: #C0392B; }
+        /* Game Panel & Scoreboard */
+        .game-panel { background-color: #FFF3CD; padding: 15px; border-radius: 8px; border: 2px solid #FFC107; text-align: center; margin-bottom: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .lives-text { font-size: 20px; font-weight: bold; color: #D35400; margin-bottom: 10px; display: block;}
+        .play-btn { background-color: #27AE60; color: white; border: none; padding: 10px; width: 100%; font-size: 16px; font-weight: bold; border-radius: 6px; cursor: pointer; transition: 0.2s; }
+        .play-btn:hover { background-color: #2ECC71; }
+        
+        .scoreboard-panel { background-color: #E8DAEF; padding: 15px; border-radius: 8px; border: 2px solid #9B59B6; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .score-item { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 5px; font-size: 15px; color: #4A235A; border-bottom: 1px solid #D2B4DE; padding-bottom: 5px;}
+        .score-item:last-child { border-bottom: none; }
 
         /* Main Chat */
-        #chat-screen { width: 70%; display: flex; flex-direction: column; padding: 20px; background-color: #F0F0E8; } 
+        #chat-screen { width: 70%; display: flex; flex-direction: column; padding: 20px; background-color: #F0F0E8; position: relative; } 
         .messages-area { flex-grow: 1; background-color: #FAFAF8; border-radius: 8px; padding: 15px; margin-bottom: 10px; overflow-y: auto; border: 1px solid #ccc; }
         .message { background-color: #E2E8F0; padding: 10px 15px; border-radius: 8px; margin-bottom: 15px; }
         .sender-name { font-weight: bold; color: #4A90E2; margin-bottom: 5px; display: block; font-size: 16px; }
         
-        /* ΝΕΟ: Εργαλεία Σύνταξης (Draft Tools) */
+        /* Tools */
         .draft-tools { display: none; gap: 10px; margin-bottom: 10px; }
         .draft-tools button { padding: 8px 12px; font-size: 14px; background-color: #8E44AD; border-radius: 6px; border: none; color: white; cursor: pointer; font-weight: bold; }
-        .draft-tools button:hover { opacity: 0.8; }
-        
-        /* ΝΕΟ: Κουτί Προεπισκόπησης AI */
-        #draft-preview-box { display: none; background-color: #FFF3CD; border: 2px solid #FFC107; padding: 15px; border-radius: 8px; margin-bottom: 10px; }
+        #draft-preview-box { display: none; background-color: #E8F8F5; border: 2px solid #1ABC9C; padding: 15px; border-radius: 8px; margin-bottom: 10px; }
         #draft-preview-text { font-weight: bold; margin-bottom: 10px; display: block; font-style: italic; }
         .preview-actions { display: flex; gap: 10px; }
         .preview-actions button { padding: 8px 12px; font-size: 14px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; color: white; }
-        .btn-accept { background-color: #27AE60; }
-        .btn-retry { background-color: #F39C12; }
-        .btn-cancel { background-color: #E74C3C; }
-
-        /* Standard Tools */
+        
         .ai-tools { margin-top: 10px; display: flex; gap: 10px; flex-wrap: wrap; }
-        button { transition: 0.2s; }
         .ai-tools button { padding: 10px 15px; font-size: 15px; border: none; border-radius: 6px; cursor: pointer; color: white; font-weight: bold; }
-        button.simplify-btn { background-color: #50C878; }
-        button.bullet-btn { background-color: #F5A623; }
-        button.audio-btn { background-color: #9B59B6; width: 100%; margin-top: 15px; }
+        button.simplify-btn { background-color: #50C878; } button.bullet-btn { background-color: #F5A623; } button.audio-btn { background-color: #9B59B6; width: 100%; margin-top: 15px; }
         
         .input-area { display: flex; gap: 10px; margin-bottom: 10px; }
         input[type="text"] { flex-grow: 1; padding: 12px; font-size: 16px; border-radius: 6px; border: 1px solid #ccc; }
         .ai-response { background-color: #e6ffed; padding: 15px; margin-top: 10px; border-radius: 8px; border: 2px solid #50C878; }
-        mark.highlight { background-color: #FFF066; padding: 3px 6px; border-radius: 6px; font-weight: bold; color: #000; cursor: pointer; display: inline-block; }
-        mark.highlight:hover { background-color: #FFD700; transform: scale(1.08); }
+        mark.highlight { background-color: #FFF066; padding: 3px 6px; border-radius: 6px; font-weight: bold; cursor: pointer; display: inline-block; }
+
+        /* Modal Παιχνιδιού */
+        #game-modal { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 100; flex-direction: column; justify-content: center; align-items: center; }
+        canvas { background-color: #2C3E50; border: 4px solid #ECF0F1; border-radius: 8px; box-shadow: 0 0 20px rgba(0,0,0,0.5); }
+        .game-controls { margin-top: 15px; color: white; text-align: center; }
+        .close-game-btn { background-color: #E74C3C; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-top: 10px; }
     </style>
 </head>
 <body>
 
     <div class="container">
-        
         <div id="login-screen">
             <h2>Καλώς ήρθατε</h2>
             <p id="auth-message" style="font-weight: bold;">Παρακαλώ συνδεθείτε ή κάντε εγγραφή.</p>
@@ -77,12 +79,35 @@
             
             <div id="sidebar">
                 <button class="logout-btn" onclick="logout()">🚪 Αποσύνδεση</button>
-                <h3 style="margin-top: 0;">👤 Επαφές</h3>
+                
+                <div class="game-panel">
+                    <span class="lives-text">❤️ Ζωές: <span id="lives-counter">0</span></span>
+                    <button class="play-btn" onclick="requestPlayGame()">🐍 Παίξε Φιδάκι</button>
+                    <div style="font-size: 12px; margin-top: 5px; color: gray;"><i>Γράψε σωστά 5 λέξεις για +1 ζωή!</i></div>
+                </div>
+
+                <div class="scoreboard-panel">
+                    <h3 style="margin-top: 0; margin-bottom: 10px; color: #8E44AD; text-align: center;">🏆 Top 5 Σκορ</h3>
+                    <div id="scoreboard-list">
+                        </div>
+                </div>
+
+                <h3 style="margin-top: 0;">👤 Χρήστες</h3>
                 <div id="contacts-list"></div>
             </div>
 
             <div id="chat-screen">
-                <h2 id="welcome-text" style="margin-top: 0; color: gray;">👈 Επιλέξτε μια επαφή για να μιλήσετε</h2>
+                
+                <div id="game-modal">
+                    <h2 style="color: #F1C40F; margin-top:0;">Snake Game</h2>
+                    <canvas id="gameCanvas" width="400" height="400"></canvas>
+                    <div class="game-controls">
+                        Παίξε με τα Βελάκια του πληκτρολογίου!<br>Σκορ: <span id="game-score">0</span><br>
+                        <button class="close-game-btn" onclick="closeGame()">❌ Κλείσιμο</button>
+                    </div>
+                </div>
+
+                <h2 id="welcome-text" style="margin-top: 0; color: gray;">👈 Επιλέξτε έναν χρήστη</h2>
                 <div class="messages-area" id="messages"></div>
 
                 <div class="draft-tools" id="draft-tools">
@@ -93,12 +118,12 @@
                 </div>
 
                 <div id="draft-preview-box">
-                    <span style="color: #D35400; font-size: 14px; font-weight: bold;">✨ Πρόταση AI:</span>
+                    <span style="color: #16A085; font-size: 14px; font-weight: bold;">✨ Πρόταση AI:</span>
                     <span id="draft-preview-text"></span>
                     <div class="preview-actions">
-                        <button class="btn-accept" onclick="acceptDraft()">✔️ Αποδοχή</button>
-                        <button class="btn-retry" onclick="retryDraft()">🔄 Άλλη Πρόταση</button>
-                        <button class="btn-cancel" onclick="cancelDraft()">❌ Ακύρωση</button>
+                        <button style="background: #27AE60;" onclick="acceptDraft()">✔️ Αποδοχή</button>
+                        <button style="background: #F39C12;" onclick="retryDraft()">🔄 Άλλη</button>
+                        <button style="background: #E74C3C;" onclick="cancelDraft()">❌ Ακύρωση</button>
                     </div>
                 </div>
 
@@ -107,9 +132,7 @@
                     <button id="sendBtn" style="background-color: #4A90E2; padding: 10px 20px; border:none; color:white; border-radius:6px; font-weight:bold; cursor:pointer;" onclick="sendMessage()" disabled>Αποστολή</button>
                 </div>
             </div>
-
         </div>
-
     </div>
 
     <script src="/socket.io/socket.io.js"></script>
@@ -117,199 +140,202 @@
         const socket = io();
         let myUsername = ""; 
         let currentChatUser = ""; 
-
-        // Μεταβλητές για τον Draft Assistant
-        let originalDraftText = "";
-        let currentDraftType = "";
+        let myLives = 0; 
 
         const loginScreen = document.getElementById('login-screen');
         const appLayout = document.getElementById('app-layout');
         const messagesDiv = document.getElementById('messages');
         const input = document.getElementById('messageInput');
-        const sendBtn = document.getElementById('sendBtn');
-        const contactsList = document.getElementById('contacts-list');
-        const welcomeText = document.getElementById('welcome-text');
-        
-        const draftTools = document.getElementById('draft-tools');
-        const draftPreviewBox = document.getElementById('draft-preview-box');
-        const draftPreviewText = document.getElementById('draft-preview-text');
+        const livesCounter = document.getElementById('lives-counter'); 
 
         window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
 
-        // 1. Εγγραφή / Σύνδεση / Αποσύνδεση
         async function handleAuth(action) {
             const username = document.getElementById('usernameInput').value.trim();
             const password = document.getElementById('passwordInput').value.trim();
             if (!username || !password) return alert("Συμπληρώστε Όνομα και Κωδικό!");
 
             try {
-                const response = await fetch(`/api/${action}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username, password })
-                });
-                const data = await response.json();
+                const res = await fetch(`/api/${action}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) });
+                const data = await res.json();
 
-                if (response.ok) {
+                if (res.ok) {
                     if (action === 'register') {
-                        alert("Επιτυχής Εγγραφή! Τώρα πατήστε Σύνδεση.");
-                        document.getElementById('passwordInput').value = "";
+                        alert("Επιτυχής Εγγραφή! Πατήστε Σύνδεση.");
                     } else if (action === 'login') {
                         myUsername = data.username;
+                        myLives = data.lives; 
+                        livesCounter.innerText = myLives; 
                         loginScreen.style.display = 'none'; 
                         appLayout.style.display = 'flex'; 
                         socket.emit('user_connected', myUsername); 
                     }
-                } else { alert("❌ " + data.message); }
-            } catch (error) { alert("Πρόβλημα σύνδεσης!"); }
+                } else alert("❌ " + data.message);
+            } catch (err) { alert("Πρόβλημα σύνδεσης!"); }
         }
 
-        function logout() {
-            // Ανανεώνει τη σελίδα, γυρνώντας τον χρήστη στο αρχικό Login
-            window.location.reload();
-        }
+        function logout() { window.location.reload(); }
 
-        // 2. Φόρτωση Επαφών & Επιλογή
+        // Φόρτωση Χρηστών
         socket.on('load_contacts', (usersArray) => {
-            contactsList.innerHTML = "";
+            document.getElementById('contacts-list').innerHTML = "";
             usersArray.forEach(user => {
-                const div = document.createElement('div');
-                div.className = 'contact';
-                div.innerText = `💬 ${user}`;
+                const div = document.createElement('div'); div.className = 'contact'; div.innerText = `💬 ${user}`;
                 div.onclick = () => selectUser(user, div);
-                contactsList.appendChild(div);
+                document.getElementById('contacts-list').appendChild(div);
+            });
+        });
+
+        // ΝΕΟ: Ενημέρωση Scoreboard
+        socket.on('update_scoreboard', (topUsers) => {
+            const sbList = document.getElementById('scoreboard-list');
+            sbList.innerHTML = "";
+            topUsers.forEach((user, index) => {
+                const div = document.createElement('div');
+                div.className = 'score-item';
+                let medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : '🔹';
+                div.innerHTML = `<span>${medal} ${user.username}</span> <span>${user.highScore}</span>`;
+                sbList.appendChild(div);
             });
         });
 
         function selectUser(targetUser, divElement) {
             currentChatUser = targetUser;
-            welcomeText.innerText = `Μιλάτε με: ${targetUser}`;
-            welcomeText.style.color = "#333";
-            
-            input.disabled = false;
-            sendBtn.disabled = false;
-            draftTools.style.display = "flex"; // Εμφανίζουμε τα εργαλεία draft
-
+            document.getElementById('welcome-text').innerText = `Μιλάτε με: ${targetUser}`;
+            input.disabled = false; document.getElementById('sendBtn').disabled = false;
+            document.getElementById('draft-tools').style.display = "flex";
             document.querySelectorAll('.contact').forEach(el => el.classList.remove('active'));
             divElement.classList.add('active');
-
             socket.emit('fetch_private_chat', { me: myUsername, other: currentChatUser });
         }
 
-        // 3. Ιστορικό & Αποστολή
         socket.on('load_history', (historyArray) => {
-            messagesDiv.innerHTML = ""; 
-            historyArray.forEach(msg => displayMessage(msg.sender, msg.text));
+            messagesDiv.innerHTML = ""; historyArray.forEach(msg => displayMessage(msg.sender, msg.text));
         });
 
         function sendMessage() {
             if (input.value.trim() !== '' && currentChatUser !== '') {
-                socket.emit('private_message', { sender: myUsername, receiver: currentChatUser, text: input.value });
+                const textToSend = input.value;
+                socket.emit('private_message', { sender: myUsername, receiver: currentChatUser, text: textToSend });
+                socket.emit('check_spelling_reward', { username: myUsername, text: textToSend });
                 input.value = '';
-                cancelDraft(); // Κρύβει το παράθυρο προεπισκόπησης αν είναι ανοιχτό
+                cancelDraft(); 
             }
         }
+
+        socket.on('reward_won', (newLives) => {
+            myLives = newLives; livesCounter.innerText = myLives;
+            alert("🎉 ΜΠΡΑΒΟ! Έγραψες άψογα! Κέρδισες +1 Ζωή για το φιδάκι!");
+        });
 
         socket.on('receive_private_message', (data) => {
-            if (data.sender === currentChatUser || data.receiver === currentChatUser) {
-                displayMessage(data.sender, data.text);
-            }
+            if (data.sender === currentChatUser || data.receiver === currentChatUser) displayMessage(data.sender, data.text);
         });
 
-        // --- ΝΕΟ: ΛΕΙΤΟΥΡΓΙΕΣ DRAFT ASSISTANT (Διορθωμένο) ---
-        
-        function requestDraftAI(type) {
-            const currentText = input.value.trim();
-            if (!currentText) return alert("Γράψε πρώτα κάτι στο πεδίο!");
-
-            // Αποθηκεύουμε μόνο τον τύπο (π.χ. 'formal')
-            currentDraftType = type;
-            draftPreviewBox.style.display = 'block';
-            draftPreviewText.innerText = "⏳ Το AI σκέφτεται...";
-            
-            // Στέλνουμε ΠΑΝΤΑ το τωρινό κείμενο που υπάρχει στο κουτάκι!
-            socket.emit('draft_assistant', { text: currentText, type: currentDraftType });
-        }
-
-        socket.on('draft_response', (data) => {
-            draftPreviewText.innerText = data.suggestedText;
-        });
-
-        function acceptDraft() {
-            input.value = draftPreviewText.innerText; // Βάζουμε το διορθωμένο στο πεδίο
-            draftPreviewBox.style.display = 'none'; // Κλείνουμε το κουτί
-        }
-
-        function retryDraft() {
-            // Αν ο χρήστης άλλαξε το κείμενο χειροκίνητα ενώ το κουτί ήταν ανοιχτό, το παίρνουμε κι αυτό!
-            const currentText = input.value.trim(); 
-            draftPreviewText.innerText = "⏳ Το AI ξανασκέφτεται...";
-            socket.emit('draft_assistant', { text: currentText, type: currentDraftType });
-        }
-
-        function cancelDraft() {
-            draftPreviewBox.style.display = 'none';
-        }
-
-        // --- ΠΑΛΙΕΣ ΛΕΙΤΟΥΡΓΙΕΣ AI (Απλοποίηση & Ήχος) ---
         function displayMessage(sender, text) {
-            const msgElement = document.createElement('div');
-            msgElement.className = 'message';
-            msgElement.innerHTML = `
-                <span class="sender-name">👤 ${sender === myUsername ? 'Εσείς' : sender}</span>
-                <p class="msg-text">${text}</p>
-                <div class="ai-tools">
-                    <button class="simplify-btn" onclick="requestAI(this, 'simplify_request')">✨ Απλοποίηση</button>
-                    <button class="bullet-btn" onclick="requestAI(this, 'bullet_request')">📝 Σημεία (Bullets)</button>
-                </div>
-            `;
-            messagesDiv.appendChild(msgElement);
-            messagesDiv.scrollTop = messagesDiv.scrollHeight; 
+            const msgElement = document.createElement('div'); msgElement.className = 'message';
+            msgElement.innerHTML = `<span class="sender-name">👤 ${sender === myUsername ? 'Εσείς' : sender}</span><p class="msg-text">${text}</p><div class="ai-tools"><button class="simplify-btn" onclick="requestAI(this, 'simplify_request')">✨ Απλοποίηση</button><button class="bullet-btn" onclick="requestAI(this, 'bullet_request')">📝 Σημεία</button></div>`;
+            messagesDiv.appendChild(msgElement); messagesDiv.scrollTop = messagesDiv.scrollHeight; 
         }
 
         input.addEventListener("keypress", (e) => { if (e.key === "Enter") { e.preventDefault(); sendMessage(); } });
 
-        function requestAI(button, eventName) {
-            const messageDiv = button.closest('.message');
-            const textToProcess = messageDiv.querySelector('.msg-text').innerText;
-            button.innerText = "⏳ Φορτώνει...";
-            button.disabled = true;
-            socket.emit(eventName, textToProcess);
-            window.currentActiveButton = button;
+
+        // --- SNAKE GAME ---
+        let snakeCanvas, ctx, gameLoop, snake, food, dx, dy, score;
+        
+        function requestPlayGame() { socket.emit('use_life', myUsername); }
+        socket.on('no_lives', () => alert("❌ Δεν έχεις άλλες ζωές! Γράψε σωστά μηνύματα (πάνω από 5 λέξεις) για να κερδίσεις!"));
+        socket.on('lives_updated', (newLives) => { myLives = newLives; livesCounter.innerText = myLives; });
+        socket.on('start_game_now', () => { document.getElementById('game-modal').style.display = 'flex'; initGame(); });
+
+        function closeGame() {
+            document.getElementById('game-modal').style.display = 'none';
+            if (gameLoop) clearInterval(gameLoop);
         }
 
-        socket.on('ai_response', (data) => {
-            if (window.currentActiveButton) {
-                const messageDiv = window.currentActiveButton.closest('.message');
-                let formattedText = data.text;
-                const matches = [...data.text.matchAll(/\*\s([^\n]+)/g)];
-                matches.forEach(match => {
-                    const word = match[1].trim();
-                    const replaceRegex = new RegExp(`(${word})`, 'gi');
-                    formattedText = formattedText.replace(replaceRegex, `<mark class="highlight" onclick="readSingleWord('$1')">$1</mark>`);
-                });
-                formattedText = formattedText.replace(/\*\*/g, '');
-                const textForAudio = data.text.replace(/[*#_-]/g, '');
+        function initGame() {
+            snakeCanvas = document.getElementById("gameCanvas"); ctx = snakeCanvas.getContext("2d");
+            snake = [{x: 200, y: 200}]; score = 0; dx = 20; dy = 0; 
+            document.getElementById('game-score').innerText = score;
+            spawnFood();
+            if(gameLoop) clearInterval(gameLoop);
+            gameLoop = setInterval(updateGame, 130); // Λίγο πιο γρήγορο για περισσότερη πλάκα!
+        }
 
-                const aiResponseDiv = document.createElement('div');
-                aiResponseDiv.className = 'ai-response';
-                aiResponseDiv.innerHTML = `<strong>🤖 ${data.type}:</strong><br><br>${formattedText.replace(/\n/g, '<br>')}<button class="audio-btn" onclick="toggleReadAloud(this.dataset.text)">🔊 Ανάγνωση</button>`;
-                aiResponseDiv.querySelector('.audio-btn').dataset.text = textForAudio;
-                
-                messageDiv.appendChild(aiResponseDiv);
-                window.currentActiveButton.innerText = "✅ Έτοιμο";
-                window.currentActiveButton = null;
+        function spawnFood() { food = { x: Math.floor(Math.random() * 20) * 20, y: Math.floor(Math.random() * 20) * 20 }; }
+
+        function updateGame() {
+            const head = {x: snake[0].x + dx, y: snake[0].y + dy};
+
+            if (head.x < 0 || head.x >= 400 || head.y < 0 || head.y >= 400) return gameOver();
+            for (let i = 0; i < snake.length; i++) { if (head.x === snake[i].x && head.y === snake[i].y) return gameOver(); }
+
+            snake.unshift(head); 
+
+            if (head.x === food.x && head.y === food.y) {
+                score += 10; document.getElementById('game-score').innerText = score; spawnFood();
+            } else { snake.pop(); }
+
+            ctx.clearRect(0, 0, 400, 400);
+            ctx.fillStyle = "#E74C3C"; ctx.fillRect(food.x, food.y, 20, 20);
+            ctx.fillStyle = "#2ECC71"; snake.forEach(part => ctx.fillRect(part.x, part.y, 19, 19));
+        }
+
+        function gameOver() {
+            clearInterval(gameLoop);
+            ctx.fillStyle = "white"; ctx.font = "30px Arial"; ctx.textAlign = "center";
+            ctx.fillText("Game Over!", 200, 200);
+            
+            // ΝΕΟ: Στέλνουμε το τελικό σκορ στον Server!
+            socket.emit('submit_score', { username: myUsername, score: score });
+        }
+
+        document.addEventListener("keydown", (e) => {
+            if (document.getElementById('game-modal').style.display === 'flex') {
+                if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].indexOf(e.code) > -1) e.preventDefault(); 
+                if (e.key === "ArrowUp" && dy === 0) { dx = 0; dy = -20; }
+                if (e.key === "ArrowDown" && dy === 0) { dx = 0; dy = 20; }
+                if (e.key === "ArrowLeft" && dx === 0) { dx = -20; dy = 0; }
+                if (e.key === "ArrowRight" && dx === 0) { dx = 20; dy = 0; }
             }
         });
 
-        function toggleReadAloud(text) { if (window.speechSynthesis.speaking) { window.speechSynthesis.cancel(); return; } speakText(text); }
+        // --- DRAFT KAI AI TOOLS ---
+        let currentDraftType = "", originalDraftText = "";
+        function requestDraftAI(type) {
+            const t = input.value.trim(); if (!t) return alert("Γράψε κάτι πρώτα!");
+            currentDraftType = type; document.getElementById('draft-preview-box').style.display = 'block';
+            document.getElementById('draft-preview-text').innerText = "⏳ Το AI σκέφτεται...";
+            socket.emit('draft_assistant', { text: t, type: currentDraftType });
+        }
+        socket.on('draft_response', (data) => document.getElementById('draft-preview-text').innerText = data.suggestedText);
+        function acceptDraft() { input.value = document.getElementById('draft-preview-text').innerText; cancelDraft(); }
+        function retryDraft() { document.getElementById('draft-preview-text').innerText = "⏳ Το AI ξανασκέφτεται..."; socket.emit('draft_assistant', { text: input.value.trim(), type: currentDraftType }); }
+        function cancelDraft() { document.getElementById('draft-preview-box').style.display = 'none'; }
+
+        function requestAI(button, eventName) {
+            const msgDiv = button.closest('.message'); button.innerText = "⏳ Φορτώνει..."; button.disabled = true;
+            socket.emit(eventName, msgDiv.querySelector('.msg-text').innerText); window.currentActiveButton = button;
+        }
+        socket.on('ai_response', (data) => {
+            if (window.currentActiveButton) {
+                const msgDiv = window.currentActiveButton.closest('.message'); let formattedText = data.text;
+                [...data.text.matchAll(/\*\s([^\n]+)/g)].forEach(match => formattedText = formattedText.replace(new RegExp(`(${match[1].trim()})`, 'gi'), `<mark class="highlight" onclick="readSingleWord('$1')">$1</mark>`));
+                formattedText = formattedText.replace(/\*\*/g, '');
+                const aiResponseDiv = document.createElement('div'); aiResponseDiv.className = 'ai-response';
+                aiResponseDiv.innerHTML = `<strong>🤖 ${data.type}:</strong><br><br>${formattedText.replace(/\n/g, '<br>')}<button class="audio-btn" onclick="toggleReadAloud(this.dataset.text)">🔊 Ανάγνωση</button>`;
+                aiResponseDiv.querySelector('.audio-btn').dataset.text = data.text.replace(/[*#_-]/g, '');
+                msgDiv.appendChild(aiResponseDiv); window.currentActiveButton.innerText = "✅ Έτοιμο"; window.currentActiveButton = null;
+            }
+        });
+        function toggleReadAloud(text) { if (window.speechSynthesis.speaking) window.speechSynthesis.cancel(); else speakText(text); }
         function readSingleWord(word) { window.speechSynthesis.cancel(); speakText(word); }
         function speakText(text) {
-            const cleanText = text.replace(/\n/g, ' ').replace(/\s+/g, ' ').trim();
-            if (!cleanText) return;
-            const utterance = new SpeechSynthesisUtterance(cleanText); utterance.lang = 'el-GR'; utterance.rate = 1.0;     
-            const greekVoice = window.speechSynthesis.getVoices().find(v => v.lang.includes('el') || v.name.includes('Greek'));
-            if (greekVoice) utterance.voice = greekVoice; window.speechSynthesis.speak(utterance);
+            const cleanText = text.replace(/\n/g, ' ').replace(/\s+/g, ' ').trim(); if (!cleanText) return;
+            const utt = new SpeechSynthesisUtterance(cleanText); utt.lang = 'el-GR';
+            const grVoice = window.speechSynthesis.getVoices().find(v => v.lang.includes('el') || v.name.includes('Greek'));
+            if (grVoice) utt.voice = grVoice; window.speechSynthesis.speak(utt);
         }
     </script>
 </body>
