@@ -51,17 +51,32 @@
 
         /* Modal Παιχνιδιού */
         #game-modal { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 100; flex-direction: column; justify-content: center; align-items: center; }
-        canvas { background-color: #2C3E50; border: 4px solid #ECF0F1; border-radius: 8px; max-width: 95vw; max-height: 50vh; aspect-ratio: 1/1; touch-action: none; }
-        .game-controls { margin-top: 15px; color: white; text-align: center; }
-        .close-game-btn { background-color: #E74C3C; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-top: 10px; }
+        canvas { background-color: #2C3E50; border: 4px solid #ECF0F1; border-radius: 8px; max-width: 95vw; max-height: 45vh; aspect-ratio: 1/1; touch-action: none; }
+        .game-controls { margin-top: 10px; color: white; text-align: center; }
+        .close-game-btn { background-color: #E74C3C; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-top: 5px; }
 
-        /* ΜΟΝΟ ΓΙΑ ΚΙΝΗΤΑ - Στοίβαγμα των παραθύρων */
+        /* ΝΕΟ: Επαγγελματικό Mobile D-Pad (Χειριστήριο) */
+        .mobile-dpad { display: none; grid-template-columns: 60px 60px 60px; grid-template-rows: 60px 60px 60px; gap: 5px; margin-top: 15px; justify-content: center; }
+        .mobile-dpad button { 
+            background-color: rgba(52, 73, 94, 0.8); color: white; border: 2px solid #2C3E50; 
+            border-radius: 50%; /* Κυκλικά κουμπιά! */
+            font-size: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; 
+            box-shadow: 0 4px 0 #1A252F; transition: 0.1s;
+        }
+        .mobile-dpad button:active { background-color: #F1C40F; box-shadow: 0 0 0 #1A252F; transform: translateY(4px); } /* Εφέ πατήματος */
+        .btn-up { grid-column: 2; grid-row: 1; }
+        .btn-left { grid-column: 1; grid-row: 2; }
+        .btn-down { grid-column: 2; grid-row: 3; }
+        .btn-right { grid-column: 3; grid-row: 2; }
+
+        /* ΜΟΝΟ ΓΙΑ ΚΙΝΗΤΑ - Εμφάνιση D-Pad και διάταξη */
         @media (max-width: 768px) {
             #app-layout { flex-direction: column; } 
             #sidebar { width: 100%; height: 35%; border-right: none; border-bottom: 2px solid #ccc; padding: 10px; }
             #chat-screen { width: 100%; height: 65%; padding: 10px; }
             .auth-buttons button { width: 100%; } 
-            .desktop-hint { display: none; } /* Κρύβουμε το μήνυμα για το πληκτρολόγιο στα κινητά */
+            .desktop-hint { display: none; } /* Κρύβουμε το μήνυμα για το πληκτρολόγιο */
+            .mobile-dpad { display: grid; } /* ΕΜΦΑΝΙΣΗ ΧΕΙΡΙΣΤΗΡΙΟΥ */
         }
     </style>
 </head>
@@ -104,9 +119,15 @@
                     <h2 style="color: #F1C40F; margin-top:0; margin-bottom:10px;">Snake Game</h2>
                     <canvas id="gameCanvas" width="400" height="400"></canvas>
 
+                    <div class="mobile-dpad">
+                        <button class="btn-up" onclick="changeDirection('up')">⬆️</button>
+                        <button class="btn-left" onclick="changeDirection('left')">⬅️</button>
+                        <button class="btn-down" onclick="changeDirection('down')">⬇️</button>
+                        <button class="btn-right" onclick="changeDirection('right')">➡️</button>
+                    </div>
+
                     <div class="game-controls">
                         <span class="desktop-hint">Παίξε με τα Βελάκια του πληκτρολογίου!<br></span>
-                        <span style="font-size: 14px; color:#ccc;">(Στο κινητό σύρε το δάχτυλό σου πάνω στην οθόνη)</span><br><br>
                         Σκορ: <span id="game-score" style="font-weight:bold; color:#F1C40F; font-size: 20px;">0</span><br>
                         <button class="close-game-btn" onclick="closeGame()">❌ Κλείσιμο</button>
                     </div>
@@ -141,7 +162,6 @@
 
     <script src="/socket.io/socket.io.js"></script>
     <script>
-        // ... (Ο κώδικας αρχικοποίησης, Auth, Messages και AI παραμένει ο ίδιος) ...
         const socket = io();
         let myUsername = ""; let currentChatUser = ""; let myLives = 0; 
         const loginScreen = document.getElementById('login-screen'); const appLayout = document.getElementById('app-layout');
@@ -216,7 +236,7 @@
         input.addEventListener("keypress", (e) => { if (e.key === "Enter") { e.preventDefault(); sendMessage(); } });
 
 
-        // --- SNAKE GAME (PC & TOUCH/SWIPE READY) ---
+        // --- SNAKE GAME ---
         let snakeCanvas, ctx, gameLoop, snake, food, dx, dy, score;
         
         function requestPlayGame() { socket.emit('use_life', myUsername); }
@@ -248,56 +268,27 @@
             socket.emit('submit_score', { username: myUsername, score: score });
         }
 
-        // 1. Έλεγχος με Πληκτρολόγιο (Για Υπολογιστή)
+        // --- ΧΕΙΡΙΣΜΟΣ ΠΑΙΧΝΙΔΙΟΥ ---
+        
+        // Λειτουργία για τα On-Screen Κουμπιά (Κινητά)
+        function changeDirection(dir) {
+            if (dir === 'up' && dy === 0) { dx = 0; dy = -20; }
+            if (dir === 'down' && dy === 0) { dx = 0; dy = 20; }
+            if (dir === 'left' && dx === 0) { dx = -20; dy = 0; }
+            if (dir === 'right' && dx === 0) { dx = 20; dy = 0; }
+        }
+
+        // Λειτουργία για το Πληκτρολόγιο (Υπολογιστές)
         document.addEventListener("keydown", (e) => {
             if (document.getElementById('game-modal').style.display === 'flex') {
                 if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].indexOf(e.code) > -1) e.preventDefault(); 
-                if (e.key === "ArrowUp" && dy === 0) { dx = 0; dy = -20; }
-                if (e.key === "ArrowDown" && dy === 0) { dx = 0; dy = 20; }
-                if (e.key === "ArrowLeft" && dx === 0) { dx = -20; dy = 0; }
-                if (e.key === "ArrowRight" && dx === 0) { dx = 20; dy = 0; }
+                if (e.key === "ArrowUp") changeDirection('up');
+                if (e.key === "ArrowDown") changeDirection('down');
+                if (e.key === "ArrowLeft") changeDirection('left');
+                if (e.key === "ArrowRight") changeDirection('right');
             }
         });
 
-        // 2. ΝΕΟ: Έλεγχος με Αφή / Swipe (Για Κινητά)
-        let touchStartX = 0;
-        let touchStartY = 0;
-        const gameCanvasObj = document.getElementById('gameCanvas');
-
-        gameCanvasObj.addEventListener('touchstart', function(e) {
-            touchStartX = e.changedTouches[0].screenX;
-            touchStartY = e.changedTouches[0].screenY;
-            e.preventDefault(); // Εμποδίζει το κινητό να κάνει scroll κάτω όσο παίζεις
-        }, {passive: false});
-
-        gameCanvasObj.addEventListener('touchmove', function(e) {
-            e.preventDefault(); // Κρατάει την οθόνη σταθερή στο swipe
-        }, {passive: false});
-
-        gameCanvasObj.addEventListener('touchend', function(e) {
-            let touchEndX = e.changedTouches[0].screenX;
-            let touchEndY = e.changedTouches[0].screenY;
-            handleSwipe(touchStartX, touchStartY, touchEndX, touchEndY);
-        }, {passive: false});
-
-        function handleSwipe(startX, startY, endX, endY) {
-            let diffX = endX - startX;
-            let diffY = endY - startY;
-            
-            // Αν το swipe ήταν πολύ μικρό (πάτημα), το αγνοούμε
-            if (Math.abs(diffX) < 10 && Math.abs(diffY) < 10) return;
-
-            // Ελέγχουμε αν η κίνηση ήταν πιο πολύ Οριζόντια ή πιο πολύ Κάθετη
-            if (Math.abs(diffX) > Math.abs(diffY)) {
-                // Οριζόντια
-                if (diffX > 0 && dx === 0) { dx = 20; dy = 0; } // Δεξιά
-                else if (diffX < 0 && dx === 0) { dx = -20; dy = 0; } // Αριστερά
-            } else {
-                // Κάθετη
-                if (diffY > 0 && dy === 0) { dx = 0; dy = 20; } // Κάτω
-                else if (diffY < 0 && dy === 0) { dx = 0; dy = -20; } // Πάνω
-            }
-        }
 
         // --- DRAFT & AI TOOLS ---
         let currentDraftType = "", originalDraftText = "";
