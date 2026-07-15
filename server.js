@@ -17,7 +17,7 @@ mongoose.connect(process.env.MONGO_URI)
     .then(() => console.log('✅ Επιτυχής σύνδεση στη MongoDB!'))
     .catch(err => console.error('❌ Πρόβλημα με τη MongoDB:', err));
 
-// ΝΕΟ: Προσθέσαμε το highScore (Υψηλότερο Σκορ) στη Βάση
+// Schema Χρηστών
 const userSchema = new mongoose.Schema({
     username: { type: String, required: true, unique: true },
     password: { type: String, required: true },
@@ -26,6 +26,7 @@ const userSchema = new mongoose.Schema({
 });
 const User = mongoose.model('User', userSchema);
 
+// Schema Μηνυμάτων
 const messageSchema = new mongoose.Schema({
     sender: String,
     receiver: String, 
@@ -34,6 +35,21 @@ const messageSchema = new mongoose.Schema({
 });
 const Message = mongoose.model('Message', messageSchema);
 
+// Schema Ερωτηματολογίου (Ενημερωμένο με Φύλο & Ηλικία)
+const testResultSchema = new mongoose.Schema({
+    username: String,
+    gender: { type: String, default: "Ν/Α" },
+    age: { type: String, default: "Ν/Α" },
+    q1_visual: Number,
+    q2_ruler: Number,
+    q3_stress: Number,
+    q4_bullets: Number,
+    q5_bimodal: Number,
+    q6_mic: Number,
+    q7_formal: Number,
+    timestamp: { type: Date, default: Date.now }
+});
+const TestResult = mongoose.model('TestResult', testResultSchema);
 
 // --- API ROUTES ---
 app.post('/api/register', async (req, res) => {
@@ -45,7 +61,9 @@ app.post('/api/register', async (req, res) => {
         const newUser = new User({ username, password: hashedPassword });
         await newUser.save();
         res.status(201).json({ message: "Η εγγραφή ήταν επιτυχής!" });
-    } catch (error) { res.status(500).json({ message: "Σφάλμα διακομιστή." }); }
+    } catch (error) { 
+        res.status(500).json({ message: "Σφάλμα διακομιστή." }); 
+    }
 });
 
 app.post('/api/login', async (req, res) => {
@@ -56,30 +74,112 @@ app.post('/api/login', async (req, res) => {
         const isMatch = await bcrypt.compare(password, user.password);
         if (!isMatch) return res.status(400).json({ message: "Λάθος όνομα χρήστη ή κωδικός." });
         res.status(200).json({ message: "Επιτυχής σύνδεση!", username: user.username, lives: user.lives });
-    } catch (error) { res.status(500).json({ message: "Σφάλμα διακομιστή." }); }
+    } catch (error) { 
+        res.status(500).json({ message: "Σφάλμα διακομιστή." }); 
+    }
+});
+
+// Είσοδος Επισκέπτη (Guest)
+app.post('/api/guest-login', async (req, res) => {
+    try {
+        const guestCount = await User.countDocuments({ username: /^Guest_/ });
+        const guestName = `Guest_${guestCount + 1}`;
+        const hashedPassword = await bcrypt.hash(Math.random().toString(36), 10);
+        const newGuest = new User({ username: guestName, password: hashedPassword });
+        await newGuest.save();
+        res.status(200).json({ message: "Επιτυχής είσοδος επισκέπτη!", username: guestName, lives: 3 });
+    } catch (error) { 
+        res.status(500).json({ message: "Σφάλμα κατά τη δημιουργία επισκέπτη." }); 
+    }
+});
+
+// Αποθήκευση Ερωτηματολογίου (Αλλαγή Α)
+app.post('/api/submit-test', async (req, res) => {
+    try {
+        const { username, gender, age, q1_visual, q2_ruler, q3_stress, q4_bullets, q5_bimodal, q6_mic, q7_formal } = req.body;
+        
+        const newResult = new TestResult({
+            username: username || "Ανώνυμος",
+            gender: gender || "Ν/Α",
+            age: age || "Ν/Α",
+            q1_visual,
+            q2_ruler,
+            q3_stress,
+            q4_bullets,
+            q5_bimodal,
+            q6_mic,
+            q7_formal
+        });
+
+        await newResult.save();
+        res.status(200).json({ message: "Επιτυχής αποθήκευση!" });
+    } catch (error) { 
+        console.error("Σφάλμα κατά την αποθήκευση:", error);
+        res.status(500).json({ message: "Σφάλμα κατά την αποθήκευση." }); 
+    }
+});
+
+// Εξαγωγή Excel (CSV) (Αλλαγή Β)
+app.get('/api/export-results', async (req, res) => {
+    try {
+        const results = await TestResult.find({});
+        
+        // Ορισμός των στηλών (Headers)
+        let csvContent = 'Ημερομηνία,Όνομα Χρήστη,Φύλο,Ηλικία,Q1-Χρώματα/Γραμματοσειρά,Q2-Χάρακας,Q3-Άγχος/Overload,Q4-Bullets,Q5-Bimodal Ήχος,Q6-Μικρόφωνο/Άγχος,Q7-Επίσημο Ύφος/Σιγουριά\n';
+        
+        results.forEach(r => {
+            const formattedDate = r.timestamp ? r.timestamp.toISOString() : "Ν/Α";
+            const row = [
+                formattedDate,
+                r.username || "Ανώνυμος",
+                r.gender || "Ν/Α",
+                r.age || "Ν/Α",
+                r.q1_visual,
+                r.q2_ruler,
+                r.q3_stress,
+                r.q4_bullets,
+                r.q5_bimodal,
+                r.q6_mic,
+                r.q7_formal
+            ].map(val => `"${val !== undefined && val !== null ? val : ''}"`).join(",");
+            
+            csvContent += row + "\n";
+        });
+
+        res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+        res.setHeader('Content-Disposition', 'attachment; filename=experiment_results.csv');
+        // Προσθήκη UTF-8 BOM (\uFEFF) για σωστή ανάγνωση των Ελληνικών από το Excel
+        res.send('\uFEFF' + csvContent);
+    } catch (error) { 
+        console.error("Σφάλμα κατά την εξαγωγή:", error);
+        res.status(500).send("Σφάλμα κατά την εξαγωγή των δεδομένων."); 
+    }
 });
 
 app.get('/', (req, res) => { res.sendFile(__dirname + '/index.html'); });
 
-
 // --- SOCKET.IO ---
 io.on('connection', (socket) => {
     
-    // Συνάρτηση για να στέλνουμε το Scoreboard σε όλους
+    // Ανανέωση των Scoreboards
     const broadcastScoreboard = async () => {
-        // Βρίσκουμε τους 5 καλύτερους παίκτες
-        const topUsers = await User.find({}, 'username highScore').sort({ highScore: -1 }).limit(5);
+        // Παίρνουμε τους κορυφαίους παίκτες (Εξαιρούμε τους Guest από το Top 5 αν θέλουμε)
+        const topUsers = await User.find({ username: { $not: /^Guest_/i } }, 'username highScore').sort({ highScore: -1 }).limit(5);
         io.emit('update_scoreboard', topUsers);
+    };
+
+    // ΝΕΟ: Συνάρτηση που στέλνει τους χρήστες ΚΡΥΒΟΝΤΑΣ τους Guest
+    const broadcastContacts = async () => {
+        const allUsers = await User.find({}, 'username');
+        // Φιλτράρουμε όσους ξεκινάνε από Guest_
+        const contactNames = allUsers.map(u => u.username).filter(name => !name.toLowerCase().startsWith('guest_'));
+        io.emit('load_contacts', contactNames);
     };
 
     socket.on('user_connected', async (username) => {
         socket.join(username); 
-        const allUsers = await User.find({}, 'username');
-        const contacts = allUsers.map(u => u.username).filter(name => name !== username); 
-        socket.emit('load_contacts', contacts);
-        
-        // Όταν μπαίνει κάποιος, του στέλνουμε κατευθείαν τον πίνακα κατάταξης
         broadcastScoreboard();
+        broadcastContacts(); // Ενημερώνει όλους με τη νέα λίστα επαφών
     });
 
     socket.on('fetch_private_chat', async (data) => {
@@ -97,20 +197,13 @@ io.on('connection', (socket) => {
         socket.emit('receive_private_message', data); 
     });
 
-
-    // --- SCOREBOARD ΚΑΙ GAMIFICATION ---
-
-    // ΝΕΟ: Παραλαβή σκορ όταν χάνει στο Φιδάκι
     socket.on('submit_score', async (data) => {
         const { username, score } = data;
         const user = await User.findOne({ username });
-        if (user) {
-            // Αν έκανε νέο ρεκόρ, το αποθηκεύουμε!
-            if (score > user.highScore) {
-                user.highScore = score;
-                await user.save();
-                broadcastScoreboard(); // Στέλνουμε τον νέο πίνακα σε όλους!
-            }
+        if (user && score > user.highScore) {
+            user.highScore = score;
+            await user.save();
+            broadcastScoreboard(); 
         }
     });
     
@@ -130,25 +223,10 @@ io.on('connection', (socket) => {
         const { username, text } = data;
         const wordCount = text.trim().split(/\s+/).length;
         if (wordCount < 5) return;
-
         try {
-            const prompt = `Λειτουργείς ως επιεικής δάσκαλος. Έλεγξε το παρακάτω κείμενο ΜΟΝΟ για ξεκάθαρα ορθογραφικά ή τονικά λάθη (π.χ. "σιμερα" αντί για "σήμερα"). 
-            ΠΡΕΠΕΙ ΝΑ ΑΓΝΟΗΣΕΙΣ ΤΕΛΕΙΩΣ ΤΑ ΕΞΗΣ:
-            1. Απουσία σημείων στίξης (τελείες, κόμματα κλπ).
-            2. Κεφαλαία ή μικρά γράμματα.
-            3. Emoji και σύμβολα.
-            4. Κύρια ονόματα (π.χ. Ηλίας, Μαρία, ValiaP).
-            
-            Αν το κείμενο ΔΕΝ έχει ορθογραφικά λάθη, γράψε ΑΥΣΤΗΡΑ ΚΑΙ ΜΟΝΟ τη λέξη: ΣΩΣΤΟ
-            Αν το κείμενο ΕΧΕΙ χοντρά ορθογραφικά λάθη, γράψε ΑΥΣΤΗΡΑ ΚΑΙ ΜΟΝΟ τη λέξη: ΛΑΘΟΣ
-            
-            Κείμενο: "${text}"`;
-            
+            const prompt = `Λειτουργείς ως επιεικής δάσκαλος. Έλεγξε το παρακάτω κείμενο ΜΟΝΟ για ξεκάθαρα ορθογραφικά ή τονικά λάθη. ΠΡΕΠΕΙ ΝΑ ΑΓΝΟΗΣΕΙΣ: σημεία στίξης, κεφαλαία/μικρά, emoji, κύρια ονόματα. Αν το κείμενο ΔΕΝ έχει ορθογραφικά λάθη: ΣΩΣΤΟ Αν το κείμενο ΕΧΕΙ χοντρά ορθογραφικά λάθη: ΛΑΘΟΣ Κείμενο: "${text}"`;
             const completion = await groq.chat.completions.create({ messages: [{ role: "user", content: prompt }], model: "llama-3.3-70b-versatile", temperature: 0.0 });
-            
             const answer = completion.choices[0].message.content.trim().toUpperCase();
-            console.log(`[Έλεγχος Gamification] Μήνυμα: "${text}" | Απάντηση AI: ${answer}`);
-            
             if (answer.includes("ΣΩΣΤΟ")) {
                 const user = await User.findOne({ username });
                 if (user) {
@@ -160,7 +238,6 @@ io.on('connection', (socket) => {
         } catch (error) { console.error("Σφάλμα ελέγχου ορθογραφίας:", error); }
     });
 
-    // --- ΒΟΗΘΟΣ ΣΥΝΤΑΞΗΣ ΚΑΙ AI ---
     const strictPrompt = "Απάντησε ΑΥΣΤΗΡΑ ΚΑΙ ΜΟΝΟ με το τελικό κείμενο, χωρίς καμία απολύτως εισαγωγή, σχόλιο ή επεξήγηση.";
     socket.on('draft_assistant', async (data) => {
         try {
@@ -192,6 +269,6 @@ io.on('connection', (socket) => {
 
 server.listen(3000, () => {
     console.log('==================================================');
-    console.log('🚀 Ο Server (Με Gamification & Scoreboard) τρέχει!');
+    console.log('🚀 Ο Server (Με Πείραμα & Κρυφούς Guests) τρέχει!');
     console.log('==================================================');
 });
