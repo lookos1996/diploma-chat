@@ -181,10 +181,20 @@
                 </select>
 
                 <label style="font-weight: bold; display: block; margin-bottom: 8px; font-size: 14px; color: #2C3E50;">Ηλικία:</label>
-                <select id="guest-age" style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #ccc; margin-bottom: 22px; font-size: 15px; box-sizing: border-box; background-color: #FAFAFA;">
+                <select id="guest-age" style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #ccc; margin-bottom: 18px; font-size: 15px; box-sizing: border-box; background-color: #FAFAFA;">
                     <option value="" disabled selected>Επιλέξτε ηλικιακή ομάδα...</option>
                     <option value="18-30">18-30</option>
                     <option value="30+">30+</option>
+                </select>
+
+                <label style="font-weight: bold; display: block; margin-bottom: 8px; font-size: 14px; color: #2C3E50;">Επίπεδο Σπουδών:</label>
+                <select id="guest-education" style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #ccc; margin-bottom: 22px; font-size: 15px; box-sizing: border-box; background-color: #FAFAFA;">
+                    <option value="" disabled selected>Επιλέξτε επίπεδο σπουδών...</option>
+                    <option value="Προπτυχιακός">Προπτυχιακός</option>
+                    <option value="Μεταπτυχιακός">Μεταπτυχιακός</option>
+                    <option value="Διδακτορικός">Διδακτορικός</option>
+                    <option value="Απόφοιτος">Απόφοιτος</option>
+                    <option value="Άλλο">Άλλο</option>
                 </select>
 
                 <button style="background-color: #27AE60; font-size: 16px; padding: 12px; border:none; color:white; border-radius:6px; cursor:pointer; width: 100%; font-weight: bold; box-shadow: 0 3px 6px rgba(39, 174, 96, 0.3);" onclick="submitGuestLogin()">Επιβεβαίωση & Είσοδος 🚀</button>
@@ -286,6 +296,7 @@
         // Δημογραφικά στοιχεία για Guest χρήστες
         let guestGender = "";
         let guestAge = "";
+        let guestEducation = "";
         
         const loginScreen = document.getElementById('login-screen'); 
         const appLayout = document.getElementById('app-layout');
@@ -359,7 +370,7 @@
             } catch (err) { alert("Πρόβλημα σύνδεσης!"); }
         }
 
-        // Εμφάνιση πεδίων Φύλου/Ηλικίας
+        // Εμφάνιση πεδίων Φύλου/Ηλικίας/Σπουδών
         function showGuestDemographics() {
             document.getElementById('usernameInput').style.display = 'none';
             document.getElementById('passwordInput').style.display = 'none';
@@ -381,19 +392,21 @@
         async function submitGuestLogin() {
             const gender = document.getElementById('guest-gender').value;
             const age = document.getElementById('guest-age').value;
+            const education = document.getElementById('guest-education').value;
             
-            if(!gender || !age) {
-                return alert("Παρακαλώ επιλέξτε Φύλο και Ηλικιακή ομάδα για να συνεχίσετε!");
+            if(!gender || !age || !education) {
+                return alert("Παρακαλώ επιλέξτε Φύλο, Ηλικιακή ομάδα και Επίπεδο Σπουδών για να συνεχίσετε!");
             }
 
             guestGender = gender;
             guestAge = age;
+            guestEducation = education;
 
             try {
                 const res = await fetch(`/api/guest-login`, { 
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ gender, age })
+                    body: JSON.stringify({ gender, age, education })
                 });
                 const data = await res.json();
                 
@@ -939,11 +952,12 @@
         }
 
         async function submitFinalSurvey() {
-            // Στέλνουμε τις απαντήσεις μαζί με τα δημογραφικά (Φύλο & Ηλικία) στο backend
+            // Στέλνουμε Φύλο, Ηλικία ΚΑΙ Επίπεδο Σπουδών
             const data = {
                 username: myUsername || "Ανώνυμος Συμμετέχων",
                 gender: guestGender || "Ν/Α",
                 age: guestAge || "Ν/Α",
+                education: guestEducation || "Ν/Α",
                 ...surveyAnswers
             };
 

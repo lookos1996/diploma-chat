@@ -35,11 +35,12 @@ const messageSchema = new mongoose.Schema({
 });
 const Message = mongoose.model('Message', messageSchema);
 
-// Schema Ερωτηματολογίου (Ενημερωμένο με Φύλο & Ηλικία)
+// Schema Ερωτηματολογίου (Με Φύλο, Ηλικία ΚΑΙ Επίπεδο Σπουδών)
 const testResultSchema = new mongoose.Schema({
     username: String,
     gender: { type: String, default: "Ν/Α" },
     age: { type: String, default: "Ν/Α" },
+    education: { type: String, default: "Ν/Α" },
     q1_visual: Number,
     q2_ruler: Number,
     q3_stress: Number,
@@ -93,15 +94,16 @@ app.post('/api/guest-login', async (req, res) => {
     }
 });
 
-// Αποθήκευση Ερωτηματολογίου (Αλλαγή Α)
+// Αποθήκευση Ερωτηματολογίου (Ενημερωμένο)
 app.post('/api/submit-test', async (req, res) => {
     try {
-        const { username, gender, age, q1_visual, q2_ruler, q3_stress, q4_bullets, q5_bimodal, q6_mic, q7_formal } = req.body;
+        const { username, gender, age, education, q1_visual, q2_ruler, q3_stress, q4_bullets, q5_bimodal, q6_mic, q7_formal } = req.body;
         
         const newResult = new TestResult({
             username: username || "Ανώνυμος",
             gender: gender || "Ν/Α",
             age: age || "Ν/Α",
+            education: education || "Ν/Α",
             q1_visual,
             q2_ruler,
             q3_stress,
@@ -119,13 +121,13 @@ app.post('/api/submit-test', async (req, res) => {
     }
 });
 
-// Εξαγωγή Excel (CSV) (Αλλαγή Β)
+// Εξαγωγή Excel (CSV) (Ενημερωμένο με την 4η στήλη)
 app.get('/api/export-results', async (req, res) => {
     try {
         const results = await TestResult.find({});
         
-        // Ορισμός των στηλών (Headers)
-        let csvContent = 'Ημερομηνία,Όνομα Χρήστη,Φύλο,Ηλικία,Q1-Χρώματα/Γραμματοσειρά,Q2-Χάρακας,Q3-Άγχος/Overload,Q4-Bullets,Q5-Bimodal Ήχος,Q6-Μικρόφωνο/Άγχος,Q7-Επίσημο Ύφος/Σιγουριά\n';
+        // Ορισμός των στηλών (Headers) με προσθήκη "Επίπεδο Σπουδών"
+        let csvContent = 'Ημερομηνία,Όνομα Χρήστη,Φύλο,Ηλικία,Επίπεδο Σπουδών,Q1-Χρώματα/Γραμματοσειρά,Q2-Χάρακας,Q3-Άγχος/Overload,Q4-Bullets,Q5-Bimodal Ήχος,Q6-Μικρόφωνο/Άγχος,Q7-Επίσημο Ύφος/Σιγουριά\n';
         
         results.forEach(r => {
             const formattedDate = r.timestamp ? r.timestamp.toISOString() : "Ν/Α";
@@ -134,6 +136,7 @@ app.get('/api/export-results', async (req, res) => {
                 r.username || "Ανώνυμος",
                 r.gender || "Ν/Α",
                 r.age || "Ν/Α",
+                r.education || "Ν/Α",
                 r.q1_visual,
                 r.q2_ruler,
                 r.q3_stress,
@@ -163,15 +166,13 @@ io.on('connection', (socket) => {
     
     // Ανανέωση των Scoreboards
     const broadcastScoreboard = async () => {
-        // Παίρνουμε τους κορυφαίους παίκτες (Εξαιρούμε τους Guest από το Top 5 αν θέλουμε)
         const topUsers = await User.find({ username: { $not: /^Guest_/i } }, 'username highScore').sort({ highScore: -1 }).limit(5);
         io.emit('update_scoreboard', topUsers);
     };
 
-    // ΝΕΟ: Συνάρτηση που στέλνει τους χρήστες ΚΡΥΒΟΝΤΑΣ τους Guest
+    // Συνάρτηση που στέλνει τους χρήστες ΚΡΥΒΟΝΤΑΣ τους Guest
     const broadcastContacts = async () => {
         const allUsers = await User.find({}, 'username');
-        // Φιλτράρουμε όσους ξεκινάνε από Guest_
         const contactNames = allUsers.map(u => u.username).filter(name => !name.toLowerCase().startsWith('guest_'));
         io.emit('load_contacts', contactNames);
     };
@@ -179,7 +180,7 @@ io.on('connection', (socket) => {
     socket.on('user_connected', async (username) => {
         socket.join(username); 
         broadcastScoreboard();
-        broadcastContacts(); // Ενημερώνει όλους με τη νέα λίστα επαφών
+        broadcastContacts(); 
     });
 
     socket.on('fetch_private_chat', async (data) => {
