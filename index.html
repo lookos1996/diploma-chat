@@ -11,13 +11,25 @@
         }
 
         body { 
-            background-color: #EAEAE0; color: #333333; font-family: 'Segoe UI', Tahoma, sans-serif; 
-            line-height: 1.6; font-size: 16px; margin: 0; padding: 0; display: flex; 
-            height: 100vh; width: 100vw; justify-content: center; align-items: center; 
-            letter-spacing: 0.07em; transition: background-color 0.3s; 
+            background-color: #EAEAE0; 
+            color: #333333; 
+            font-family: 'Segoe UI', Tahoma, sans-serif; 
+            line-height: 1.6; 
+            font-size: 16px; 
+            margin: 0; 
+            padding: 0; 
+            display: flex; 
+            height: 100vh; 
+            width: 100vw; 
+            justify-content: center; 
+            align-items: center; 
+            letter-spacing: 0.07em; 
+            transition: background-color 0.3s; 
         }
         
-        body.dyslexic-font { font-family: 'OpenDyslexic', sans-serif !important; }
+        body.dyslexic-font { 
+            font-family: 'OpenDyslexic', sans-serif !important; 
+        }
 
         body.theme-blue { background-color: #E6F2FF; }
         body.theme-blue .container, body.theme-blue #chat-screen { background-color: #F0F8FF; }
@@ -30,73 +42,450 @@
         body.theme-yellow #sidebar { background-color: #FFF9C4; }
 
         .container { 
-            width: 100%; max-width: 1000px; height: 100vh; background-color: #F0F0E8; 
-            display: flex; flex-direction: column; box-sizing: border-box; 
-            box-shadow: 0 0 20px rgba(0,0,0,0.1); transition: background-color 0.3s; 
+            width: 100%; 
+            max-width: 1000px; 
+            height: 100vh; 
+            background-color: #F0F0E8; 
+            display: flex; 
+            flex-direction: column; 
+            box-sizing: border-box; 
+            box-shadow: 0 0 20px rgba(0,0,0,0.1); 
+            transition: background-color 0.3s; 
         }
         
-        #login-screen { text-align: center; margin: auto; width: 100%; padding: 20px; box-sizing: border-box; }
-        #login-screen input { width: 90%; max-width: 300px; padding: 12px; font-size: 16px; margin-bottom: 15px; border-radius: 6px; border: 1px solid #ccc; text-align: center; }
-        .auth-buttons { display: flex; justify-content: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+        #login-screen { 
+            text-align: center; 
+            margin: auto; 
+            width: 100%; 
+            padding: 20px; 
+            box-sizing: border-box; 
+        }
+
+        #login-screen input { 
+            width: 90%; 
+            max-width: 300px; 
+            padding: 12px; 
+            font-size: 16px; 
+            margin-bottom: 15px; 
+            border-radius: 6px; 
+            border: 1px solid #ccc; 
+            text-align: center; 
+        }
+
+        .auth-buttons { 
+            display: flex; 
+            justify-content: center; 
+            gap: 10px; 
+            margin-top: 10px; 
+            flex-wrap: wrap; 
+        }
         
-        #app-layout { display: none; flex-direction: row; height: 100%; width: 100%; overflow: hidden; }
+        #app-layout { 
+            display: none; 
+            flex-direction: row; 
+            height: 100%; 
+            width: 100%; 
+            overflow: hidden; 
+            position: relative; 
+        }
         
-        #sidebar { width: 30%; background-color: #DCDCDC; padding: 15px; overflow-y: auto; border-right: 2px solid #ccc; box-sizing: border-box; transition: background-color 0.3s; }
+        #sidebar { 
+            width: 30%; 
+            background-color: #DCDCDC; 
+            padding: 15px; 
+            overflow-y: auto; 
+            border-right: 2px solid #ccc; 
+            box-sizing: border-box; 
+            transition: background-color 0.3s; 
+        }
         
-        .contact { background-color: white; padding: 12px; margin-bottom: 10px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
-        .contact:hover, .contact.active { background-color: #4A90E2; color: white; }
+        .contact { 
+            background-color: white; 
+            padding: 12px; 
+            margin-bottom: 10px; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            transition: 0.2s; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05); 
+        }
+
+        .contact:hover, .contact.active { 
+            background-color: #4A90E2; 
+            color: white; 
+        }
         
-        .logout-btn { width: 100%; background-color: #E74C3C; color: white; border: none; padding: 10px; font-size: 16px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-bottom: 15px; }
+        .logout-btn { 
+            width: 100%; 
+            background-color: #E74C3C; 
+            color: white; 
+            border: none; 
+            padding: 10px; 
+            font-size: 16px; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            margin-bottom: 15px; 
+        }
         
-        .access-panel, .game-panel, .scoreboard-panel { background-color: white; padding: 12px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); text-align: center; margin-bottom: 15px; }
+        .access-panel, .game-panel, .scoreboard-panel { 
+            background-color: white; 
+            padding: 12px; 
+            border-radius: 8px; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05); 
+            text-align: center; 
+            margin-bottom: 15px; 
+        }
+
         .game-panel { background-color: #FFF3CD; border: 2px solid #FFC107; }
         .scoreboard-panel { background-color: #E8DAEF; border: 2px solid #9B59B6; }
         
-        .lives-text { font-size: 18px; font-weight: bold; color: #D35400; margin-bottom: 10px; display: block;}
-        .play-btn { background-color: #27AE60; color: white; border: none; padding: 10px; width: 100%; font-size: 16px; font-weight: bold; border-radius: 6px; cursor: pointer; }
-        .score-item { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 5px; font-size: 14px; color: #4A235A; border-bottom: 1px solid #D2B4DE; padding-bottom: 5px;}
+        .lives-text { 
+            font-size: 18px; 
+            font-weight: bold; 
+            color: #D35400; 
+            margin-bottom: 10px; 
+            display: block;
+        }
 
-        #chat-screen { width: 70%; display: flex; flex-direction: column; padding: 15px; background-color: #F0F0E8; box-sizing: border-box; position: relative; transition: background-color 0.3s; } 
-        .messages-area { flex-grow: 1; background-color: #FAFAF8; border-radius: 8px; padding: 15px; margin-bottom: 10px; overflow-y: auto; border: 1px solid #ccc; transition: background-color 0.3s; scroll-behavior: smooth;}
+        .play-btn { 
+            background-color: #27AE60; 
+            color: white; 
+            border: none; 
+            padding: 10px; 
+            width: 100%; 
+            font-size: 16px; 
+            font-weight: bold; 
+            border-radius: 6px; 
+            cursor: pointer; 
+        }
+
+        .score-item { 
+            display: flex; 
+            justify-content: space-between; 
+            font-weight: bold; 
+            margin-bottom: 5px; 
+            font-size: 14px; 
+            color: #4A235A; 
+            border-bottom: 1px solid #D2B4DE; 
+            padding-bottom: 5px;
+        }
+
+        #chat-screen { 
+            width: 70%; 
+            display: flex; 
+            flex-direction: column; 
+            padding: 15px; 
+            background-color: #F0F0E8; 
+            box-sizing: border-box; 
+            position: relative; 
+            transition: background-color 0.3s; 
+        } 
+
+        .messages-area { 
+            flex-grow: 1; 
+            background-color: #FAFAF8; 
+            border-radius: 8px; 
+            padding: 15px; 
+            margin-bottom: 10px; 
+            overflow-y: auto; 
+            border: 1px solid #ccc; 
+            transition: background-color 0.3s; 
+            scroll-behavior: smooth;
+        }
         
-        .message { background-color: #E2E8F0; padding: 10px 12px; border-radius: 8px; margin-bottom: 15px; }
-        .sender-name { font-weight: bold; margin-bottom: 5px; display: block; font-size: 15px; }
+        .message { 
+            background-color: #E2E8F0; 
+            padding: 10px 12px; 
+            border-radius: 8px; 
+            margin-bottom: 15px; 
+        }
+
+        .sender-name { 
+            font-weight: bold; 
+            margin-bottom: 5px; 
+            display: block; 
+            font-size: 15px; 
+        }
         
-        .difficult-word { text-decoration: underline; text-decoration-color: #E74C3C; text-decoration-style: wavy; text-decoration-thickness: 2px; }
+        .potential-difficult-word {
+            transition: background-color 0.3s, transform 0.1s;
+        }
+        body.show-highlights .potential-difficult-word {
+            background-color: #F1C40F; 
+            color: #333;
+            padding: 2px 6px; 
+            border-radius: 6px; 
+            font-weight: bold;
+            border: 2px solid #D4AC0D;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: inline-block;
+        }
+        body.show-highlights .potential-difficult-word:hover { background-color: #F4D03F; }
+        body.show-highlights .potential-difficult-word:active { transform: scale(0.95); }
 
-        .draft-tools { display: none; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
-        .draft-tools button { padding: 6px 10px; font-size: 13px; background-color: #8E44AD; border-radius: 6px; border: none; color: white; cursor: pointer; font-weight: bold; }
+        .draft-tools { 
+            display: none; 
+            gap: 8px; 
+            margin-bottom: 10px; 
+            flex-wrap: wrap; 
+        }
+
+        .draft-tools button { 
+            padding: 6px 10px; 
+            font-size: 13px; 
+            background-color: #8E44AD; 
+            border-radius: 6px; 
+            border: none; 
+            color: white; 
+            cursor: pointer; 
+            font-weight: bold; 
+        }
         
-        #draft-preview-box { display: none; background-color: #E8F8F5; border: 2px solid #1ABC9C; padding: 12px; border-radius: 8px; margin-bottom: 10px; }
-        .preview-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px;}
-        .preview-actions button { padding: 6px 10px; font-size: 13px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; color: white; }
+        #draft-preview-box { 
+            display: none; 
+            background-color: #E8F8F5; 
+            border: 2px solid #1ABC9C; 
+            padding: 12px; 
+            border-radius: 8px; 
+            margin-bottom: 10px; 
+        }
+
+        .preview-actions { 
+            display: flex; 
+            gap: 8px; 
+            flex-wrap: wrap; 
+            margin-top: 10px;
+        }
+
+        .preview-actions button { 
+            padding: 6px 10px; 
+            font-size: 13px; 
+            border: none; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            color: white; 
+        }
         
-        .ai-tools { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
-        .ai-tools button { padding: 8px 12px; font-size: 13px; border: none; border-radius: 6px; cursor: pointer; color: white; font-weight: bold; }
-        button.simplify-btn { background-color: #50C878; } button.bullet-btn { background-color: #F5A623; } button.audio-btn { background-color: #9B59B6; width: 100%; margin-top: 10px; }
+        .ai-tools { 
+            margin-top: 10px; 
+            display: flex; 
+            gap: 8px; 
+            flex-wrap: wrap; 
+        }
+
+        .ai-tools button { 
+            padding: 8px 12px; 
+            font-size: 13px; 
+            border: none; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            color: white; 
+            font-weight: bold; 
+        }
+
+        button.simplify-btn { background-color: #50C878; } 
+        button.bullet-btn { background-color: #F5A623; } 
+        button.audio-btn { background-color: #9B59B6; width: 100%; margin-top: 10px; }
         
-        .input-area { display: flex; gap: 8px; align-items: center; }
-        input[type="text"] { flex-grow: 1; padding: 12px; font-size: 16px; border-radius: 6px; border: 1px solid #ccc; }
-        #readability-indicator { font-size: 20px; cursor: help; }
-        .ai-response { background-color: #e6ffed; padding: 12px; margin-top: 10px; border-radius: 8px; border: 2px solid #50C878; font-size: 14px; }
-        mark.highlight { background-color: #FFF066; padding: 2px 4px; border-radius: 4px; font-weight: bold; cursor: pointer; }
+        .input-area { 
+            display: flex; 
+            gap: 8px; 
+            align-items: center; 
+        }
 
-        /* Μορφοποίηση Modal Παιχνιδιού (Snake) */
-        #game-modal { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 100; flex-direction: column; justify-content: center; align-items: center; }
-        canvas { background-color: #2C3E50; border: 4px solid #ECF0F1; border-radius: 8px; max-width: 95vw; max-height: 45vh; aspect-ratio: 1/1; touch-action: none; }
-        .game-controls { margin-top: 10px; color: white; text-align: center; }
-        .close-game-btn { background-color: #E74C3C; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-top: 5px; }
+        input[type="text"] { 
+            flex-grow: 1; 
+            padding: 12px; 
+            font-size: 16px; 
+            border-radius: 6px; 
+            border: 1px solid #ccc; 
+        }
 
-        .mobile-dpad { display: none; grid-template-columns: 60px 60px 60px; grid-template-rows: 60px 60px 60px; gap: 5px; margin-top: 15px; justify-content: center; }
-        .mobile-dpad button { background-color: rgba(52, 73, 94, 0.8); color: white; border: 2px solid #2C3E50; border-radius: 50%; font-size: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 0 #1A252F; transition: 0.1s; }
-        .mobile-dpad button:active { background-color: #F1C40F; box-shadow: 0 0 0 #1A252F; transform: translateY(4px); } 
-        .btn-up { grid-column: 2; grid-row: 1; } .btn-left { grid-column: 1; grid-row: 2; } .btn-down { grid-column: 2; grid-row: 3; } .btn-right { grid-column: 3; grid-row: 2; }
+        #readability-indicator { 
+            font-size: 20px; 
+            cursor: help; 
+        }
 
-        #reading-ruler { display: none; position: fixed; left: 0; width: 100%; height: 40px; background-color: rgba(255, 235, 59, 0.2); border-top: 2px solid #F1C40F; border-bottom: 2px solid #F1C40F; pointer-events: none; z-index: 9999; }
-        #micBtn { background-color: #E67E22; padding: 10px 15px; border: none; color: white; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 16px; }
-        #micBtn.recording { background-color: #C0392B; }
+        .ai-response { 
+            background-color: #e6ffed; 
+            padding: 12px; 
+            margin-top: 10px; 
+            border-radius: 8px; 
+            border: 2px solid #50C878; 
+            font-size: 14px; 
+        }
 
-        @keyframes pulseBtn { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+        mark.highlight { 
+            background-color: #FFF066; 
+            padding: 2px 4px; 
+            border-radius: 4px; 
+            font-weight: bold; 
+            cursor: pointer; 
+        }
+
+        .demo-highlight {
+            border: 3px solid #E74C3C !important;
+            border-radius: 10px;
+            box-shadow: 0 0 12px rgba(231, 76, 60, 0.8);
+            position: relative;
+            animation: pulse-border 1.5s infinite;
+        }
+
+        @keyframes pulse-border {
+            0% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(231, 76, 60, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0); }
+        }
+
+        #ready-for-experiment-btn {
+            display: none;
+            position: fixed;
+            left: 20px;
+            bottom: 30px;
+            background-color: #27AE60;
+            color: white;
+            border: none;
+            padding: 18px 25px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            z-index: 9999;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+            transition: transform 0.2s;
+        }
+
+        #ready-for-experiment-btn:hover {
+            transform: scale(1.05);
+            background-color: #219653;
+        }
+
+        #sandbox-checklist {
+            background: white; 
+            border: 2px solid #3498DB; 
+            padding: 15px; 
+            border-radius: 8px;
+            margin-bottom: 15px; 
+            font-size: 14px;
+        }
+
+        .check-item { 
+            display: inline-block; 
+            margin: 5px 10px; 
+            color: #E74C3C; 
+            font-weight: bold; 
+        }
+
+        .check-item.done { 
+            color: #27AE60; 
+            text-decoration: line-through; 
+        }
+
+        #game-modal { 
+            display: none; 
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: rgba(0,0,0,0.9); 
+            z-index: 100; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center; 
+        }
+
+        canvas { 
+            background-color: #2C3E50; 
+            border: 4px solid #ECF0F1; 
+            border-radius: 8px; 
+            max-width: 95vw; 
+            max-height: 45vh; 
+            aspect-ratio: 1/1; 
+            touch-action: none; 
+        }
+
+        .game-controls { 
+            margin-top: 10px; 
+            color: white; 
+            text-align: center; 
+        }
+
+        .close-game-btn { 
+            background-color: #E74C3C; 
+            color: white; 
+            border: none; 
+            padding: 8px 15px; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            margin-top: 5px; 
+        }
+
+        .mobile-dpad { 
+            display: none; 
+            grid-template-columns: 60px 60px 60px; 
+            grid-template-rows: 60px 60px 60px; 
+            gap: 5px; 
+            margin-top: 15px; 
+            justify-content: center; 
+        }
+
+        .mobile-dpad button { 
+            background-color: rgba(52, 73, 94, 0.8); 
+            color: white; 
+            border: 2px solid #2C3E50; 
+            border-radius: 50%; 
+            font-size: 24px; 
+            cursor: pointer; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            box-shadow: 0 4px 0 #1A252F; 
+            transition: 0.1s; 
+        }
+
+        .mobile-dpad button:active { 
+            background-color: #F1C40F; 
+            box-shadow: 0 0 0 #1A252F; 
+            transform: translateY(4px); 
+        } 
+
+        .btn-up { grid-column: 2; grid-row: 1; } 
+        .btn-left { grid-column: 1; grid-row: 2; } 
+        .btn-down { grid-column: 2; grid-row: 3; } 
+        .btn-right { grid-column: 3; grid-row: 2; }
+
+        #reading-ruler { 
+            display: none; 
+            position: fixed; 
+            left: 0; 
+            width: 100%; 
+            height: 40px; 
+            background-color: rgba(255, 235, 59, 0.2); 
+            border-top: 2px solid #F1C40F; 
+            border-bottom: 2px solid #F1C40F; 
+            pointer-events: none; 
+            z-index: 9999; 
+        }
+
+        #micBtn { 
+            background-color: #E67E22; 
+            padding: 10px 15px; 
+            border: none; 
+            color: white; 
+            border-radius: 6px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            font-size: 16px; 
+        }
+
+        #micBtn.recording { 
+            background-color: #C0392B; 
+        }
         
         @media (max-width: 768px) {
             #app-layout { flex-direction: column; } 
@@ -111,12 +500,18 @@
 
     <div id="reading-ruler"></div> 
 
+    <!-- Μεγάλο Κουμπί Έναρξης Πειράματος -->
+    <button id="ready-for-experiment-btn" onclick="startSequentialExperiment()">🚀 Έτοιμος για το πείραμα!</button>
+
     <!-- Modal Οδηγού (Tutorial) -->
     <div id="tutorial-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); z-index: 10000; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;">
         <div style="background: white; padding: 30px; border-radius: 12px; max-width: 550px; width: 100%; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.2); font-family: 'Segoe UI', Tahoma, sans-serif;">
             <h2 id="tut-title" style="color: #8E44AD; margin-top: 0; font-size: 24px;">Οδηγός Προσβασιμότητας</h2>
             <div id="tut-icon" style="font-size: 40px; margin: 15px 0;">👋</div>
-            <p id="tut-text" style="font-size: 16px; color: #333; min-height: 80px; line-height: 1.6;"></p>
+            <p id="tut-text" style="font-size: 16px; color: #333; min-height: 70px; line-height: 1.6;"></p>
+            <div id="tut-img-container" style="margin: 15px 0; display: none;">
+                <img id="tut-img" src="" alt="Εικόνα Εργαλείου" style="max-width: 100%; max-height: 180px; border-radius: 8px; border: 1px solid #ddd;">
+            </div>
             <div style="display: flex; justify-content: space-between; margin-top: 25px;">
                 <button id="tut-prev" onclick="tutPrev()" style="background: #BDC3C7; color: #333; border:none; padding:10px 15px; border-radius:6px; cursor:pointer; font-weight:bold;">⬅️ Πίσω</button>
                 <div style="flex-grow: 1;"></div>
@@ -154,21 +549,21 @@
         </div>
     </div>
 
-    <!-- Κεντρικό Δοχείο (Container) -->
     <div class="container">
         <!-- Οθόνη Σύνδεσης -->
         <div id="login-screen">
             <h2>Καλώς ήρθατε</h2>
             <p id="auth-message" style="font-weight: bold;">Παρακαλώ συνδεθείτε ή κάντε εγγραφή.</p>
+            
             <input type="text" id="usernameInput" placeholder="Όνομα Χρήστη (Username)">
             <input type="password" id="passwordInput" placeholder="Κωδικός Πρόσβασης">
+            
             <div class="auth-buttons">
                 <button style="background-color: #4A90E2; font-size: 18px; padding: 12px 20px; border:none; color:white; border-radius:6px; cursor:pointer;" onclick="handleAuth('login')">Σύνδεση</button>
                 <button style="background-color: #50C878; font-size: 18px; padding: 12px 20px; border:none; color:white; border-radius:6px; cursor:pointer;" onclick="handleAuth('register')">Εγγραφή</button>
                 <button style="background-color: #9B59B6; font-size: 18px; padding: 12px 20px; border:none; color:white; border-radius:6px; cursor:pointer; width: 100%; margin-top: 10px;" onclick="showGuestDemographics()">🧪 Είσοδος μόνο για Πείραμα (Guest)</button>
             </div>
 
-            <!-- Φόρμα Δημογραφικών Στοιχείων Guest (Αρχικά Κρυφή) -->
             <div id="guest-demographics-section" style="display: none; background: white; padding: 25px; border-radius: 12px; border: 2px solid #9B59B6; max-width: 340px; margin: 20px auto; text-align: left; box-shadow: 0 4px 15px rgba(138, 43, 226, 0.15);">
                 <h3 style="margin-top: 0; color: #8E44AD; text-align: center; font-size: 18px; border-bottom: 1px solid #eee; padding-bottom: 10px;">Δημογραφικά Στοιχεία</h3>
                 
@@ -182,18 +577,20 @@
 
                 <label style="font-weight: bold; display: block; margin-bottom: 8px; font-size: 14px; color: #2C3E50;">Ηλικία:</label>
                 <select id="guest-age" style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #ccc; margin-bottom: 18px; font-size: 15px; box-sizing: border-box; background-color: #FAFAFA;">
-                    <option value="" disabled selected>Επιλέξτε ηλικιακή ομάδα...</option>
-                    <option value="18-30">18-30</option>
-                    <option value="30+">30+</option>
+                    <option value="" disabled selected>Επιλέξτε ηλικία...</option>
+                    <option value="18-25">18-25</option>
+                    <option value="25-30">25-30</option>
+                    <option value="30-35">30-35</option>
+                    <option value="35-40">35-40</option>
                 </select>
 
                 <label style="font-weight: bold; display: block; margin-bottom: 8px; font-size: 14px; color: #2C3E50;">Επίπεδο Σπουδών:</label>
                 <select id="guest-education" style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #ccc; margin-bottom: 22px; font-size: 15px; box-sizing: border-box; background-color: #FAFAFA;">
                     <option value="" disabled selected>Επιλέξτε επίπεδο σπουδών...</option>
-                    <option value="Προπτυχιακός">Προπτυχιακός</option>
-                    <option value="Μεταπτυχιακός">Μεταπτυχιακός</option>
-                    <option value="Διδακτορικός">Διδακτορικός</option>
-                    <option value="Απόφοιτος">Απόφοιτος</option>
+                    <option value="Προπτυχιακός φοιτητής">Προπτυχιακός φοιτητής</option>
+                    <option value="Μεταπτυχιακός φοιτητής">Μεταπτυχιακός φοιτητής</option>
+                    <option value="Διδακτορικό">Διδακτορικό</option>
+                    <option value="Εργαζόμενος">Εργαζόμενος</option>
                     <option value="Άλλο">Άλλο</option>
                 </select>
 
@@ -202,24 +599,23 @@
             </div>
         </div>
 
-        <!-- Κύρια Οθόνη Chat -->
         <div id="app-layout">
             <div id="sidebar">
                 <button class="logout-btn" onclick="logout()">🚪 Αποσύνδεση</button>
                 
-                <div class="access-panel">
+                <div class="access-panel" id="panel-accessibility">
                     <h3 style="margin-top: 0; font-size: 14px; color: #555; margin-bottom: 10px;">⚙️ Προσβασιμότητα</h3>
                     <div style="display: flex; justify-content: center; gap: 10px; margin-bottom: 10px;">
                         <button onclick="setTheme('default')" style="width: 30px; height: 30px; border-radius: 50%; background: #EAEAE0; border: 2px solid #ccc; cursor: pointer;" title="Κρεμ (Προεπιλογή)"></button>
                         <button onclick="setTheme('blue')" style="width: 30px; height: 30px; border-radius: 50%; background: #D6EAF8; border: 2px solid #ccc; cursor: pointer;" title="Απαλό Γαλάζιο"></button>
                         <button onclick="setTheme('yellow')" style="width: 30px; height: 30px; border-radius: 50%; background: #FFF9C4; border: 2px solid #ccc; cursor: pointer;" title="Απαλό Κίτρινο"></button>
                     </div>
+                    
+                    <button id="highlightToggleBtn" onclick="toggleHighlights()" style="background-color: #F1C40F; color: #333; border: 2px solid #D4AC0D; padding: 8px; width: 100%; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold; margin-bottom: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">👆 Επισήμανση Λέξεων</button>
                     <button id="fontToggleBtn" onclick="toggleDyslexicFont()" style="background-color: #9B59B6; color: white; border: none; padding: 8px; width: 100%; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold;">🅰️ Γραμματοσειρά Δυσλεξίας</button>
                     <button style="background-color: #34495E; color: white; border: none; padding: 8px; width: 100%; font-size: 13px; font-weight: bold; border-radius: 6px; cursor: pointer; margin-top: 8px;" onclick="toggleRuler()">📏 Χάρακας Ανάγνωσης</button>
                     
                     <hr style="margin: 15px 0; border: 0; border-top: 1px solid #eee;">
-                    <button id="start-experiment-btn" onclick="startExperimentMode()" style="background-color: #E67E22; color: white; border: none; padding: 10px; width: 100%; font-size: 14px; font-weight: bold; border-radius: 6px; cursor: pointer;">🧪 Έναρξη Πειράματος</button>
-                    
                     <a id="exportExcelBtn" href="/api/export-results" style="display: none; text-align: center; background-color: #27AE60; color: white; text-decoration: none; padding: 8px; width: 100%; font-size: 12px; font-weight: bold; border-radius: 6px; margin-top: 5px; box-sizing: border-box;">📊 Εξαγωγή Excel (CSV)</a>
                 </div>
 
@@ -293,10 +689,37 @@
         let myLives = 0; 
         let isGuestUser = false;
         
-        // Δημογραφικά στοιχεία για Guest χρήστες
         let guestGender = "";
         let guestAge = "";
         let guestEducation = "";
+        
+        // ΜΕΤΑΒΛΗΤΕΣ ΓΙΑ ΤΟ SANDBOX ΚΑΙ ΤΟ TRACKING
+        let sandboxTasks = { 
+            theme: false, font: false, ruler: false, simplify: false, 
+            bullets: false, bimodal: false, spellcheck: false, 
+            formal: false, friendly: false, mic: false, highlight: false 
+        };
+        
+        // Ο μετρητής για το ΤΡΕΧΟΝ σενάριο
+        let experimentStats = { 
+            theme: 0, font: 0, ruler: 0, simplify: 0, bullets: 0, 
+            bimodal: 0, spellcheck: 0, formal: 0, friendly: 0, mic: 0, highlight: 0 
+        };
+
+        // Αποθηκεύει τα στατιστικά ΟΛΩΝ των σεναρίων
+        let allScenariosStats = {
+            easy1: {}, easy2: {}, hard1: {}, hard2: {}, med1: {}, med2: {}
+        };
+        
+        let isSandboxMode = false;
+        let isTestMode = false;
+        let testStep = 0;
+        let pendingUserText = ""; 
+        
+        // Η ΣΕΙΡΑ ΤΩΝ ΣΕΝΑΡΙΩΝ: ΔΥΟ ΕΥΚΟΛΑ, ΔΥΟ ΔΥΣΚΟΛΑ, ΔΥΟ ΜΕΤΡΙΑ
+        const scenarioOrder = ['easy1', 'easy2', 'hard1', 'hard2', 'med1', 'med2'];
+        let currentScenarioIndex = 0;
+        let chosenScenarioId = ""; 
         
         const loginScreen = document.getElementById('login-screen'); 
         const appLayout = document.getElementById('app-layout');
@@ -306,40 +729,100 @@
 
         window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
 
-        // 1. ΘΕΜΑΤΑ ΚΑΙ READABILITY
+        function trackToolUsage(tool) {
+            if (isSandboxMode) {
+                sandboxTasks[tool] = true;
+                updateSandboxChecklist();
+            } else if (isTestMode) {
+                experimentStats[tool]++;
+            }
+        }
+
+        function updateSandboxChecklist() {
+            if (!isSandboxMode) return;
+            Object.keys(sandboxTasks).forEach(key => {
+                const el = document.getElementById(`check-${key}`);
+                if (el && sandboxTasks[key]) {
+                    el.classList.add('done');
+                }
+            });
+
+            const allDone = Object.values(sandboxTasks).every(val => val === true);
+            if (allDone) {
+                document.getElementById('ready-for-experiment-btn').style.display = 'block';
+                document.getElementById('ready-for-experiment-btn').innerText = "🚀 Όλα τέλεια! Έτοιμος για το πείραμα!";
+            }
+        }
+
         function setTheme(theme) { 
             document.body.classList.remove('theme-blue', 'theme-yellow'); 
-            if (theme !== 'default') document.body.classList.add(`theme-${theme}`); 
+            if (theme !== 'default') {
+                document.body.classList.add(`theme-${theme}`); 
+                trackToolUsage('theme');
+            }
         }
 
         function toggleDyslexicFont() { 
             document.body.classList.toggle('dyslexic-font'); 
-            document.getElementById('fontToggleBtn').innerHTML = document.body.classList.contains('dyslexic-font') ? '🅰️ Κανονική Γραμματοσειρά' : '🅰️ Γραμματοσειρά Δυσλεξίας'; 
+            if (document.body.classList.contains('dyslexic-font')) {
+                document.getElementById('fontToggleBtn').innerHTML = '🅰️ Κανονική Γραμματοσειρά';
+                trackToolUsage('font');
+            } else {
+                document.getElementById('fontToggleBtn').innerHTML = '🅰️ Γραμματοσειρά Δυσλεξίας';
+            }
+        }
+
+        function toggleHighlights() {
+            document.body.classList.toggle('show-highlights');
+            const btn = document.getElementById('highlightToggleBtn');
+            if (document.body.classList.contains('show-highlights')) {
+                btn.innerHTML = '👆 Απόκρυψη Λέξεων';
+                btn.style.backgroundColor = '#E67E22';
+                btn.style.borderColor = '#D35400';
+                btn.style.color = 'white';
+                trackToolUsage('highlight');
+            } else {
+                btn.innerHTML = '👆 Επισήμανση Λέξεων';
+                btn.style.backgroundColor = '#F1C40F';
+                btn.style.borderColor = '#D4AC0D';
+                btn.style.color = '#333';
+            }
         }
 
         input.addEventListener('input', () => {
             const text = input.value.trim(); 
             const indicator = document.getElementById('readability-indicator');
-            if (!text) { indicator.innerText = '🟢'; return; }
-            
+            if (!text) { 
+                indicator.innerText = '🟢'; 
+                return; 
+            }
             const words = text.split(/\s+/); 
             const avgLength = words.reduce((acc, w) => acc + w.length, 0) / words.length;
-            
-            if (avgLength > 8 || words.length > 25) { indicator.innerText = '🔴'; } 
-            else if (avgLength > 6 || words.length > 15) { indicator.innerText = '🟡'; } 
-            else { indicator.innerText = '🟢'; }
+            if (avgLength > 8 || words.length > 25) { 
+                indicator.innerText = '🔴'; 
+            } else if (avgLength > 6 || words.length > 15) { 
+                indicator.innerText = '🟡'; 
+            } else { 
+                indicator.innerText = '🟢'; 
+            }
         });
 
         function markDifficultWords(text) { 
-            return text.replace(/([α-ωΑ-Ωά-ώΆ-Ώa-zA-Z]{10,})/gi, '<span class="difficult-word" title="Δύσκολη λέξη - Δοκίμασε την Απλοποίηση">$1</span>'); 
+            return text.replace(/([α-ωΑ-Ωά-ώΆ-Ώa-zA-Z]{10,})/gi, '<span class="potential-difficult-word" onclick="handleHighlightClick(this, \'$1\')" title="Πάτα για εκφώνηση">$1</span>'); 
         }
 
-        // 2. AUTH & GUEST LOGIN (Με Δημογραφικά)
+        function handleHighlightClick(element, word) {
+            if (document.body.classList.contains('show-highlights')) {
+                readSingleWord(word);
+            }
+        }
+
         async function handleAuth(action) {
             const username = document.getElementById('usernameInput').value.trim(); 
             const password = document.getElementById('passwordInput').value.trim();
-            if (!username || !password) return alert("Συμπληρώστε Όνομα και Κωδικό!");
-            
+            if (!username || !password) {
+                return alert("Συμπληρώστε Όνομα και Κωδικό!");
+            }
             try {
                 const res = await fetch(`/api/${action}`, { 
                     method: 'POST', 
@@ -347,7 +830,6 @@
                     body: JSON.stringify({ username, password }) 
                 });
                 const data = await res.json();
-                
                 if (res.ok) {
                     if (action === 'register') {
                         alert("Επιτυχής Εγγραφή! Πατήστε Σύνδεση.");
@@ -360,56 +842,54 @@
                         appLayout.style.display = 'flex'; 
                         socket.emit('user_connected', myUsername); 
                         
-                        if (myUsername.toLowerCase() === 'ilias') { 
-                            document.getElementById('exportExcelBtn').style.display = 'block'; 
+                        if (myUsername.toLowerCase() === 'ilias') {
+                            document.getElementById('exportExcelBtn').style.display = 'block';
                         }
                     }
                 } else {
                     alert("❌ " + data.message);
                 }
-            } catch (err) { alert("Πρόβλημα σύνδεσης!"); }
+            } catch (err) { 
+                alert("Πρόβλημα σύνδεσης!"); 
+            }
         }
 
-        // Εμφάνιση πεδίων Φύλου/Ηλικίας/Σπουδών
         function showGuestDemographics() {
-            document.getElementById('usernameInput').style.display = 'none';
+            document.getElementById('usernameInput').style.display = 'none'; 
             document.getElementById('passwordInput').style.display = 'none';
             document.querySelector('.auth-buttons').style.display = 'none';
             document.getElementById('auth-message').innerText = "Παρακαλώ συμπληρώστε τα στοιχεία σας για την έρευνα:";
             document.getElementById('guest-demographics-section').style.display = 'block';
         }
 
-        // Επιστροφή στην κανονική σύνδεση
         function cancelGuestMode() {
-            document.getElementById('usernameInput').style.display = 'inline-block';
+            document.getElementById('usernameInput').style.display = 'inline-block'; 
             document.getElementById('passwordInput').style.display = 'inline-block';
             document.querySelector('.auth-buttons').style.display = 'flex';
             document.getElementById('auth-message').innerText = "Παρακαλώ συνδεθείτε ή κάντε εγγραφή.";
             document.getElementById('guest-demographics-section').style.display = 'none';
         }
 
-        // Αποστολή στοιχείων Guest στο Backend
         async function submitGuestLogin() {
             const gender = document.getElementById('guest-gender').value;
             const age = document.getElementById('guest-age').value;
             const education = document.getElementById('guest-education').value;
             
             if(!gender || !age || !education) {
-                return alert("Παρακαλώ επιλέξτε Φύλο, Ηλικιακή ομάδα και Επίπεδο Σπουδών για να συνεχίσετε!");
+                return alert("Παρακαλώ επιλέξτε Φύλο, Ηλικία και Επίπεδο Σπουδών για να συνεχίσετε!");
             }
 
-            guestGender = gender;
-            guestAge = age;
+            guestGender = gender; 
+            guestAge = age; 
             guestEducation = education;
-
+            
             try {
                 const res = await fetch(`/api/guest-login`, { 
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ gender, age, education })
+                    method: 'POST', 
+                    headers: { 'Content-Type': 'application/json' }, 
+                    body: JSON.stringify({ gender, age, education }) 
                 });
                 const data = await res.json();
-                
                 if (res.ok) {
                     myUsername = data.username; 
                     myLives = data.lives; 
@@ -423,18 +903,20 @@
                     document.querySelector('.scoreboard-panel').style.display = 'none';
                     document.getElementById('users-header').style.display = 'none'; 
                     document.getElementById('contacts-list').style.display = 'none'; 
-                    document.getElementById('start-experiment-btn').style.display = 'none';
                     
                     startTutorial();
                 } else {
                     alert("❌ " + data.message);
                 }
-            } catch (err) { alert("Πρόβλημα σύνδεσης!"); }
+            } catch (err) { 
+                alert("Πρόβλημα σύνδεσης!"); 
+            }
         }
 
-        function logout() { window.location.reload(); }
+        function logout() { 
+            window.location.reload(); 
+        }
 
-        // ΛΙΣΤΑ ΕΠΑΦΩΝ & ΣΥΝΟΜΙΛΙΑ (Κανονική Λειτουργία)
         socket.on('load_contacts', (usersArray) => {
             document.getElementById('contacts-list').innerHTML = "";
             usersArray.forEach(user => {
@@ -463,6 +945,7 @@
         function selectUser(targetUser, divElement) {
             currentChatUser = targetUser; 
             document.getElementById('welcome-text').innerText = `Συνομιλία: ${targetUser}`;
+            
             input.disabled = false; 
             document.getElementById('sendBtn').disabled = false; 
             document.getElementById('draft-tools').style.display = "flex"; 
@@ -479,31 +962,41 @@
             historyArray.forEach(msg => displayMessage(msg.sender, msg.text)); 
         });
 
-        // 3. ΔΙΑΧΩΡΙΣΜΟΣ ΑΠΟΣΤΟΛΗΣ ΜΗΝΥΜΑΤΩΝ (Κανονικό vs Πείραμα)
         function sendMessage() {
             const textToSend = input.value.trim();
             if (textToSend === '') return;
 
-            if (isTestMode) {
-                displayMessage("Εσείς", textToSend, "#4A90E2"); 
+            if (isSandboxMode) {
+                displayMessage("Εσείς", textToSend, "#4A90E2");
                 input.value = ''; 
                 document.getElementById('readability-indicator').innerText = '🟢'; 
                 cancelDraft();
                 
-                testStep++; 
+                setTimeout(() => { 
+                    displayMessage("AI Βοηθός (Sandbox)", "Αυτό είναι ένα δοκιμαστικό μήνυμα επιβεβαίωσης πολυπλοκότητας! Μπορείτε να δοκιμάσετε τα εργαλεία προσβασιμότητας πάνω στο κείμενο αυτό.", "#27AE60"); 
+                }, 800);
+                return;
+            }
+
+            if (isTestMode) {
+                // LLM EVALUATION FLOW
+                pendingUserText = textToSend;
+                input.disabled = true;
+                const sendBtn = document.getElementById('sendBtn');
+                sendBtn.disabled = true;
+                sendBtn.innerText = "⏳ Έλεγχος...";
                 
-                if (testStep === 9) {
-                    setTimeout(() => {
-                        triggerBotMessage(); 
-                        setTimeout(showSurveyButton, 1000); 
-                    }, 1500);
-                } else if (testStep < 9) { 
-                    setTimeout(triggerBotMessage, 1500); 
-                }
+                const currentScenario = experimentScenarios[chosenScenarioId];
+                const currentMsgObj = currentScenario.messages[testStep - 1];
+                const lastBotMsgText = typeof currentMsgObj === 'string' ? currentMsgObj : currentMsgObj.text;
+                
+                // Στείλε στο server για έλεγχο συνάφειας
+                socket.emit('validate_experiment_reply', { botText: lastBotMsgText, userText: pendingUserText });
             } else {
                 if (currentChatUser !== '') {
                     socket.emit('private_message', { sender: myUsername, receiver: currentChatUser, text: textToSend });
                     socket.emit('check_spelling_reward', { username: myUsername, text: textToSend });
+                    
                     input.value = ''; 
                     document.getElementById('readability-indicator').innerText = '🟢'; 
                     cancelDraft(); 
@@ -513,33 +1006,28 @@
             }
         }
 
-        function showSurveyButton() {
-            const surveyMessageDiv = document.createElement('div');
-            surveyMessageDiv.className = 'message';
-            surveyMessageDiv.style.backgroundColor = 'transparent'; 
-            surveyMessageDiv.style.padding = '0';
-            surveyMessageDiv.style.boxShadow = 'none';
-            surveyMessageDiv.innerHTML = `
-                <button onclick="startSurvey()" style="
-                    background-color: #8A2BE2; 
-                    color: white; 
-                    font-size: 1.1rem; 
-                    font-weight: bold; 
-                    padding: 15px 25px; 
-                    border: none; 
-                    border-radius: 12px; 
-                    cursor: pointer; 
-                    box-shadow: 0 4px 10px rgba(138, 43, 226, 0.4);
-                    width: 100%;
-                    margin-top: 5px;
-                    transition: transform 0.2s;
-                " onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
-                    📋 Έναρξη Ερωτηματολογίου Αξιολόγησης
-                </button>
-            `;
-            messagesDiv.appendChild(surveyMessageDiv);
-            messagesDiv.scrollTop = messagesDiv.scrollHeight;
-        }
+        // Έλεγχος απάντησης από LLM
+        socket.on('validation_result', (data) => {
+            if(!isTestMode) return;
+            
+            input.disabled = false;
+            const sendBtn = document.getElementById('sendBtn');
+            sendBtn.disabled = false;
+            sendBtn.innerText = "Αποστολή";
+            
+            if (data.valid) {
+                // Προχωράμε
+                displayMessage("Εσείς", pendingUserText, "#4A90E2");
+                input.value = '';
+                document.getElementById('readability-indicator').innerText = '🟢';
+                cancelDraft();
+                
+                setTimeout(triggerBotMessage, 1500);
+            } else {
+                // Αποτυχία ελέγχου
+                alert("⚠️ Η απάντησή σας δεν φαίνεται να απαντάει στην ερώτηση. Παρακαλώ προσπαθήστε να απαντήσετε πιο ξεκάθαρα σε αυτό που σας ζητήθηκε!");
+            }
+        });
 
         socket.on('reward_won', (newLives) => { 
             myLives = newLives; 
@@ -572,95 +1060,67 @@
         }
 
         input.addEventListener("keypress", (e) => { 
-            if (e.key === "Enter") { e.preventDefault(); sendMessage(); } 
+            if (e.key === "Enter") { 
+                e.preventDefault(); 
+                sendMessage(); 
+            } 
         });
 
-        // 4. SNAKE GAME
+        // SNAKE GAME LOGIC
         let snakeCanvas, ctx, gameLoop, snake, food, dx, dy, score;
-        
-        function requestPlayGame() { 
-            socket.emit('use_life', myUsername); 
-        }
-        
-        socket.on('no_lives', () => alert("❌ Δεν έχεις άλλες ζωές! Γράψε σωστά μηνύματα για να κερδίσεις!"));
+        function requestPlayGame() { socket.emit('use_life', myUsername); }
+        socket.on('no_lives', () => alert("❌ Δεν έχεις άλλες ζωές!"));
         socket.on('lives_updated', (newLives) => { myLives = newLives; livesCounter.innerText = myLives; });
         socket.on('start_game_now', () => { document.getElementById('game-modal').style.display = 'flex'; initGame(); });
-        
-        function closeGame() { 
-            document.getElementById('game-modal').style.display = 'none'; 
-            if (gameLoop) clearInterval(gameLoop); 
-        }
-        
+        function closeGame() { document.getElementById('game-modal').style.display = 'none'; if (gameLoop) clearInterval(gameLoop); }
         function initGame() {
-            snakeCanvas = document.getElementById("gameCanvas"); 
-            ctx = snakeCanvas.getContext("2d");
-            snake = [{x: 200, y: 200}]; 
-            score = 0; dx = 20; dy = 0; 
-            document.getElementById('game-score').innerText = score;
-            spawnFood(); 
-            if(gameLoop) clearInterval(gameLoop); 
-            gameLoop = setInterval(updateGame, 130); 
+            snakeCanvas = document.getElementById("gameCanvas"); ctx = snakeCanvas.getContext("2d");
+            snake = [{x: 200, y: 200}]; score = 0; dx = 20; dy = 0; document.getElementById('game-score').innerText = score;
+            spawnFood(); if(gameLoop) clearInterval(gameLoop); gameLoop = setInterval(updateGame, 130); 
         }
-        
-        function spawnFood() { 
-            food = { x: Math.floor(Math.random() * 20) * 20, y: Math.floor(Math.random() * 20) * 20 }; 
-        }
-        
+        function spawnFood() { food = { x: Math.floor(Math.random() * 20) * 20, y: Math.floor(Math.random() * 20) * 20 }; }
         function updateGame() {
             const head = {x: snake[0].x + dx, y: snake[0].y + dy};
             if (head.x < 0 || head.x >= 400 || head.y < 0 || head.y >= 400) return gameOver();
             for (let i = 0; i < snake.length; i++) { if (head.x === snake[i].x && head.y === snake[i].y) return gameOver(); }
             snake.unshift(head); 
-            if (head.x === food.x && head.y === food.y) { 
-                score += 10; document.getElementById('game-score').innerText = score; spawnFood(); 
-            } else { snake.pop(); }
-            
-            ctx.clearRect(0, 0, 400, 400); 
-            ctx.fillStyle = "#E74C3C"; ctx.fillRect(food.x, food.y, 20, 20); 
-            ctx.fillStyle = "#2ECC71"; snake.forEach(part => ctx.fillRect(part.x, part.y, 19, 19));
+            if (head.x === food.x && head.y === food.y) { score += 10; document.getElementById('game-score').innerText = score; spawnFood(); } else { snake.pop(); }
+            ctx.clearRect(0, 0, 400, 400); ctx.fillStyle = "#E74C3C"; ctx.fillRect(food.x, food.y, 20, 20); ctx.fillStyle = "#2ECC71"; snake.forEach(part => ctx.fillRect(part.x, part.y, 19, 19));
         }
-        
         function gameOver() {
-            clearInterval(gameLoop); 
-            ctx.fillStyle = "white"; ctx.font = "30px Arial"; ctx.textAlign = "center"; 
-            ctx.fillText("Game Over!", 200, 200);
+            clearInterval(gameLoop); ctx.fillStyle = "white"; ctx.font = "30px Arial"; ctx.textAlign = "center"; ctx.fillText("Game Over!", 200, 200);
             socket.emit('submit_score', { username: myUsername, score: score });
         }
-        
         function changeDirection(dir) {
-            if (dir === 'up' && dy === 0) { dx = 0; dy = -20; }
-            if (dir === 'down' && dy === 0) { dx = 0; dy = 20; }
-            if (dir === 'left' && dx === 0) { dx = -20; dy = 0; }
-            if (dir === 'right' && dx === 0) { dx = 20; dy = 0; }
+            if (dir === 'up' && dy === 0) { dx = 0; dy = -20; } if (dir === 'down' && dy === 0) { dx = 0; dy = 20; }
+            if (dir === 'left' && dx === 0) { dx = -20; dy = 0; } if (dir === 'right' && dx === 0) { dx = 20; dy = 0; }
         }
-        
         document.addEventListener("keydown", (e) => {
             const gameModal = document.getElementById('game-modal');
             if (gameModal && gameModal.style.display === 'flex') {
-                if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key)) {
-                    e.preventDefault(); 
-                }
-                if (e.key === "ArrowUp") changeDirection('up');
-                if (e.key === "ArrowDown") changeDirection('down');
-                if (e.key === "ArrowLeft") changeDirection('left');
-                if (e.key === "ArrowRight") changeDirection('right');
+                if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key)) e.preventDefault(); 
+                if (e.key === "ArrowUp") changeDirection('up'); if (e.key === "ArrowDown") changeDirection('down');
+                if (e.key === "ArrowLeft") changeDirection('left'); if (e.key === "ArrowRight") changeDirection('right');
             }
         });
 
-        // 5. DRAFT & AI TOOLS
-        let currentDraftType = "", originalDraftText = "";
+        let currentDraftType = "";
         
         function requestDraftAI(type) {
             const t = input.value.trim(); 
             if (!t) return alert("Γράψε κάτι πρώτα στο πεδίο μηνύματος!");
+            
             currentDraftType = type; 
+            trackToolUsage(type);
+            
             document.getElementById('draft-preview-box').style.display = 'block'; 
             document.getElementById('draft-preview-text').innerText = "⏳ Το AI σκέφτεται...";
+            
             socket.emit('draft_assistant', { text: t, type: currentDraftType });
         }
         
-        socket.on('draft_response', (data) => {
-            document.getElementById('draft-preview-text').innerText = data.suggestedText;
+        socket.on('draft_response', (data) => { 
+            document.getElementById('draft-preview-text').innerText = data.suggestedText; 
         });
         
         function acceptDraft() { 
@@ -673,12 +1133,18 @@
             socket.emit('draft_assistant', { text: input.value.trim(), type: currentDraftType }); 
         }
         
-        function cancelDraft() { document.getElementById('draft-preview-box').style.display = 'none'; }
+        function cancelDraft() { 
+            document.getElementById('draft-preview-box').style.display = 'none'; 
+        }
         
         function requestAI(button, eventName) { 
             const msgDiv = button.closest('.message'); 
             button.innerText = "⏳ Φορτώνει..."; 
             button.disabled = true; 
+            
+            if (eventName === 'simplify_request') trackToolUsage('simplify');
+            if (eventName === 'bullet_request') trackToolUsage('bullets');
+            
             socket.emit(eventName, msgDiv.querySelector('.msg-text').innerText); 
             window.currentActiveButton = button; 
         }
@@ -687,9 +1153,11 @@
             if (window.currentActiveButton) {
                 const msgDiv = window.currentActiveButton.closest('.message'); 
                 let formattedText = data.text;
+                
                 [...data.text.matchAll(/\*\s([^\n]+)/g)].forEach(match => {
                     formattedText = formattedText.replace(new RegExp(`(${match[1].trim()})`, 'gi'), `<mark class="highlight" onclick="readSingleWord('$1')">$1</mark>`);
                 });
+                
                 formattedText = formattedText.replace(/\*\*/g, ''); 
                 
                 const aiResponseDiv = document.createElement('div'); 
@@ -707,14 +1175,16 @@
             speakText(word, null); 
         }
 
-        // 6. BIMODAL READING 
         function toggleReadAloud(text, textElement) { 
+            trackToolUsage('bimodal');
             if (window.speechSynthesis.speaking) {
                 window.speechSynthesis.cancel();
-                if (textElement && textElement.dataset.originalHTML) { 
-                    textElement.innerHTML = textElement.dataset.originalHTML; 
+                if (textElement && textElement.dataset.originalHTML) {
+                    textElement.innerHTML = textElement.dataset.originalHTML;
                 }
-            } else { speakText(text, textElement); }
+            } else { 
+                speakText(text, textElement); 
+            }
         }
         
         function speakText(text, textElement) {
@@ -729,7 +1199,9 @@
             }
             
             const utt = new SpeechSynthesisUtterance(cleanText); 
-            utt.lang = 'el-GR'; utt.rate = 0.85; 
+            utt.lang = 'el-GR'; 
+            utt.rate = 0.85; 
+            
             const grVoice = window.speechSynthesis.getVoices().find(v => v.lang.includes('el') || v.name.includes('Greek')); 
             if (grVoice) utt.voice = grVoice; 
             
@@ -750,23 +1222,27 @@
                     currentWordIndex++;
                 }
             };
+            
             utt.onend = () => { 
                 if (textElement && textElement.dataset.originalHTML) {
-                    textElement.innerHTML = textElement.dataset.originalHTML; 
+                    textElement.innerHTML = textElement.dataset.originalHTML;
                 }
             }; 
             window.speechSynthesis.speak(utt);
         }
 
-        // 7. ΧΑΡΑΚΑΣ & ΥΠΑΓΟΡΕΥΣΗ 
         const ruler = document.getElementById('reading-ruler'); 
-        function toggleRuler() { ruler.style.display = ruler.style.display === 'block' ? 'none' : 'block'; }
+        function toggleRuler() { 
+            ruler.style.display = ruler.style.display === 'block' ? 'none' : 'block'; 
+            if (ruler.style.display === 'block') trackToolUsage('ruler');
+        }
         document.addEventListener('mousemove', (e) => { 
             if (ruler.style.display === 'block') ruler.style.top = (e.clientY - 20) + 'px'; 
         });
 
         const micBtn = document.getElementById('micBtn'); 
         let recognition;
+        
         if ('webkitSpeechRecognition' in window) {
             recognition = new webkitSpeechRecognition(); 
             recognition.continuous = false; 
@@ -775,28 +1251,33 @@
             recognition.onstart = () => micBtn.classList.add('recording');
             recognition.onresult = (event) => {
                 const transcript = event.results[0][0].transcript;
-                input.value += (input.value ? ' ' : '') + transcript;
+                input.value += (input.value ? ' ' : '') + transcript; 
                 input.dispatchEvent(new Event('input'));
             };
             recognition.onend = () => micBtn.classList.remove('recording');
-        } else { micBtn.style.display = 'none'; }
+        } else { 
+            micBtn.style.display = 'none'; 
+        }
         
         function toggleDictation() { 
             if (!recognition) return alert("Ο browser δεν υποστηρίζει φωνητική πληκτρολόγηση."); 
-            micBtn.classList.contains('recording') ? recognition.stop() : recognition.start(); 
+            trackToolUsage('mic');
+            if (micBtn.classList.contains('recording')) {
+                recognition.stop();
+            } else {
+                recognition.start();
+            }
         }
 
-        // ==========================================
-        // 8. TUTORIAL & ΜΗΧΑΝΗ ΠΕΙΡΑΜΑΤΟΣ (STATE MACHINE)
-        // ==========================================
+        // TUTORIAL 
         const tutorialSteps = [
-            { title: "Καλώς ήρθατε στο Πείραμα!", icon: "👋", text: "Σας ευχαριστούμε για τη συμμετοχή! Πριν ξεκινήσετε, ας δούμε γρήγορα τα 6 έξυπνα εργαλεία προσβασιμότητας που θα έχετε στη διάθεσή σας." },
-            { title: "🎨 Χρώματα & Γραμματοσειρά", icon: "🅰️", text: "Στο μενού αριστερά, μπορείτε να αλλάξετε το χρώμα του φόντου για πιο ξεκούραστη ανάγνωση, και να ενεργοποιήσετε τη γραμματοσειρά OpenDyslexic." },
-            { title: "📏 Ψηφιακός Χάρακας", icon: "📐", text: "Πατώντας 'Χάρακας Ανάγνωσης', δημιουργείται μια οριζόντια μπάρα που ακολουθεί το ποντίκι σας, για να μην χάνετε τη σειρά σε μεγάλα κείμενα." },
-            { title: "✨ Απλοποίηση & Σημεία", icon: "📝", text: "Κάτω από κάθε μήνυμα, υπάρχουν AI εργαλεία. Πατήστε 'Απλοποίηση' ή 'Σημεία' αν το κείμενο είναι μεγάλο, για να βγει μια κατανοητή περίληψη." },
-            { title: "🔊 Bimodal Ανάγνωση", icon: "🎧", text: "Το κουμπί 'Bimodal Ανάγνωση' θα διαβάσει το κείμενο δυνατά, ενώ η λέξη που ακούγεται θα φωτίζεται με κίτρινο χρώμα!" },
-            { title: "🎤 Υπαγόρευση & Βοηθός Σύνταξης", icon: "✍️", text: "Για να απαντήσετε, πατήστε το μικρόφωνο 🎤 και μιλήστε. Τα εργαλεία 'Ορθογραφία', 'Επίσημο' και 'Φιλικό' θα διορθώσουν το κείμενό σας αυτόματα!" },
-            { title: "Είστε έτοιμοι;", icon: "🚀", text: "Το πείραμα προσομοιώνει μια ομαδική εργασία. Ο 'Καθηγητής' και ο 'Συμφοιτητής' σας περιμένουν στο Chat. Καλή επιτυχία!" }
+            { title: "Καλώς ήρθατε στο Πείραμα!", icon: "👋", text: "Σας ευχαριστούμε για τη συμμετοχή! Πριν ξεκινήσετε, ας δούμε γρήγορα τα έξυπνα εργαλεία προσβασιμότητας." },
+            { title: "🎨 Χρώματα & Γραμματοσειρά", icon: "🅰️", text: "Στο μενού αριστερά, μπορείτε να αλλάξετε το χρώμα του φόντου και να ενεργοποιήσετε τη γραμματοσειρά OpenDyslexic." },
+            { title: "📏 Ψηφιακός Χάρακας", icon: "📐", text: "Πατώντας 'Χάρακας Ανάγνωσης', δημιουργείται οριζόντια μπάρα που ακολουθεί το ποντίκι σας." },
+            { title: "✨ Απλοποίηση & Σημεία", icon: "📝", text: "Κάτω από κάθε μήνυμα, υπάρχουν AI εργαλεία 'Απλοποίηση' ή 'Σημεία' για κατανοητές περιλήψεις." },
+            { title: "🔊 Bimodal Ανάγνωση", icon: "🎧", text: "Το κουμπί 'Bimodal Ανάγνωση' διαβάζει δυνατά το κείμενο με ταυτόχρονη φωτεινή υπογράμμιση." },
+            { title: "🎤 Υπαγόρευση & Βοηθός", icon: "✍️", text: "Πατήστε το μικρόφωνο 🎤 για ομιλία και τα εργαλεία 'Ορθογραφία', 'Επίσημο', 'Φιλικό' για διόρθωση." },
+            { title: "Έτοιμοι για Εξάσκηση!", icon: "🚀", text: "Πατώντας 'Τέλος Οδηγού', θα μεταβείτε στο Sandbox για να δοκιμάσετε υποχρεωτικά τα εργαλεία!" }
         ];
 
         let currentTutStep = 0;
@@ -811,11 +1292,12 @@
             document.getElementById('tut-title').innerText = tutorialSteps[currentTutStep].title; 
             document.getElementById('tut-icon').innerText = tutorialSteps[currentTutStep].icon; 
             document.getElementById('tut-text').innerText = tutorialSteps[currentTutStep].text;
+            
             document.getElementById('tut-prev').style.visibility = currentTutStep === 0 ? 'hidden' : 'visible';
             
             const nextBtn = document.getElementById('tut-next');
             if (currentTutStep === tutorialSteps.length - 1) { 
-                nextBtn.innerText = "Έναρξη Πειράματος 🚀"; 
+                nextBtn.innerText = "Δοκιμή Εργαλείων (Sandbox) 🛠️"; 
                 nextBtn.style.background = "#27AE60"; 
             } else { 
                 nextBtn.innerText = "Επόμενο ➡️"; 
@@ -826,7 +1308,7 @@
         function tutNext() { 
             if (currentTutStep === tutorialSteps.length - 1) { 
                 document.getElementById('tutorial-modal').style.display = 'none'; 
-                startExperimentMode(); 
+                startSandboxMode(); 
             } else { 
                 currentTutStep++; 
                 updateTutorial(); 
@@ -840,104 +1322,249 @@
             } 
         }
 
-        let testStep = 0;
-        let isTestMode = false;
-
-        const experimentScript = {
-            1: { sender: "👨‍🏫 Καθηγητής", room: "Καθηγητή", clear: true, color: "#8E44AD", text: "Αξιότιμα μέλη της φοιτητικής ομάδας, επικοινωνώ μαζί σας προκειμένου να καταστήσω σαφές πως καθίσταται απολύτως επιτακτική η άμεση ενεργοποίηση των διεπιστημονικών παραδιορθωτικών μηχανισμών και η ενδελεχής αναθεώρηση της υπάρχουσας βιβλιογραφικής ανασκόπησης. Η υπερβολική καθυστέρηση στην προσκόμιση των προκαταρκτικών παραδοτέων, σε συνδυασμό με την ελλιπή μεθοδολογική τεκμηρίωση, θα επιφέρει αναπόφευκτα τον ολοκληρωτικό αποκλεισμό του συγκεκριμένου project από την τελική διαδικασία αξιολόγησης." },
-            3: { sender: "👦 Συμφοιτητής", room: "Συμφοιτητή", clear: true, color: "#E67E22", text: "Ρε συ, τι έστειλε πάλι ο άνθρωπος; Μου βγήκαν τα μάτια να διαβάζω αυτούς τους ακαδημαϊκούς όρους! Μπορείς να μου πεις περιληπτικά, με 2 απλές κουβέντες, τι ακριβώς μας ζήτησε να κάνουμε;" },
-            5: { sender: "👦 Συμφοιτητής", room: "Συμφοιτητή", clear: false, color: "#E67E22", text: "ΟΚ κατάλαβα! Έγραψα ένα κομμάτι για την εισαγωγή αλλά είμαι σίγουρος ότι έχει λάθη: 'σιμερα οι ανθροποι με μαθισιακες δισκολιες αντιμετοπιζουν προβλιματα προσβασιμοτιτας'. Μπορείς να το διορθώσεις (με τη βοήθεια του AI) και να μου το ξαναστείλεις;" },
-            7: { sender: "👨‍🏫 Καθηγητής", room: "Καθηγητή", clear: true, color: "#8E44AD", text: "Παρακαλώ όπως μου υποβάλετε εντός των επόμενων λεπτών την επίσημη απάντηση της ομάδας σχετικά με τη διορθωμένη εισαγωγή. Αναμένω το κείμενό σας να είναι διατυπωμένο με τον δέοντα επαγγελματισμό και τη μέγιστη ακαδημαϊκή αυστηρότητα." },
-            9: { sender: "👨‍🏫 Καθηγητής", room: "Καθηγητή", clear: false, color: "#8E44AD", text: "Έλαβα την αναφορά σας. Η δομή κρίνεται ικανοποιητική. Το πείραμα ολοκληρώθηκε επιτυχώς! Παρακαλώ πατήστε το παρακάτω κουμπί για να συμπληρώσετε το ερωτηματολόγιο αξιολόγησης." }
-        };
-
-        function startExperimentMode() {
-            isTestMode = true; 
-            testStep = 1;
+        function startSandboxMode() {
+            isSandboxMode = true;
             input.disabled = false; 
             document.getElementById('sendBtn').disabled = false; 
             document.getElementById('micBtn').disabled = false; 
             document.getElementById('draft-tools').style.display = "flex";
-            messagesDiv.innerHTML = "";
+            
+            document.getElementById('ready-for-experiment-btn').style.display = 'none';
+            document.getElementById('panel-accessibility').classList.add('demo-highlight');
+            document.getElementById('draft-tools').classList.add('demo-highlight');
+            
+            document.getElementById('welcome-text').innerText = "🛠️ Δοκιμαστικό Περιβάλλον (Sandbox)";
+            
+            messagesDiv.innerHTML = `
+                <div id="sandbox-checklist">
+                    <strong>Πριν ξεκινήσουμε, δοκίμασε υποχρεωτικά μία φορά τα παρακάτω εργαλεία:</strong><br>
+                    <span class="check-item" id="check-theme">🎨 Φόντο</span>
+                    <span class="check-item" id="check-font">🅰️ Γραμματοσειρά</span>
+                    <span class="check-item" id="check-ruler">📏 Χάρακας</span>
+                    <span class="check-item" id="check-mic">🎤 Μικρόφωνο</span>
+                    <span class="check-item" id="check-spellcheck">✍️ Ορθογραφία</span>
+                    <span class="check-item" id="check-formal">👔 Επίσημο</span>
+                    <span class="check-item" id="check-friendly">🎭 Φιλικό</span>
+                    <span class="check-item" id="check-simplify">✨ Απλοποίηση</span>
+                    <span class="check-item" id="check-bullets">📝 Σημεία</span>
+                    <span class="check-item" id="check-bimodal">🔊 Ήχος (Bimodal)</span>
+                    <span class="check-item" id="check-highlight">👆 Κίτρινη Λέξη</span>
+                </div>
+            `;
+            
+            displayMessage("🤖 Σύστημα Sandbox", "Γράψε ένα δικό σου μήνυμα, πάτα τα εργαλεία στα αριστερά, και δοκίμασε να πατήσεις το κουμπί 'Επισήμανση Λέξεων'!", "#8E44AD");
+        }
+
+        // ---------- ΣΕΝΑΡΙΑ (6 ΣΥΝΟΛΙΚΑ - ΠΙΟ ΜΕΓΑΛΑ & ΚΑΘΟΔΗΓΗΤΙΚΑ) ----------
+        const experimentScenarios = {
+            easy1: {
+                title: "1/6 - Εύκολο: Ραντεβού με Γιατρό",
+                botName: "👩‍⚕️ Γραμματεία Ιατρείου",
+                messages: [
+                    "Γεια σας, επικοινωνούμε από τη γραμματεία του ιατρείου του κυρίου Παπαδόπουλου. Σας καλούμε για να προγραμματίσουμε τον ετήσιο προληπτικό σας έλεγχο, ο οποίος έχει καθυστερήσει. Πώς μπορώ να σας εξυπηρετήσω σήμερα;",
+                    "Κατανοητό. Για την επόμενη εβδομάδα υπάρχει διαθεσιμότητα μόνο την Τρίτη στις 18:30 το απόγευμα ή εναλλακτικά την Πέμπτη νωρίς το πρωί, γύρω στις 10:00. Παρακαλώ, γράψτε μου ποια από τις δύο ημέρες και ώρες θα θέλατε να δεσμεύσουμε.",
+                    "Τέλεια, η κράτησή σας καταχωρήθηκε επιτυχώς στο σύστημά μας. Επειδή πρόσφατα μεταφερθήκαμε σε νέες εγκαταστάσεις, θα χρειαστείτε μήπως να σας στείλω τις ακριβείς οδηγίες πλοήγησης για να μας βρείτε πιο εύκολα;",
+                    "Σας ευχαριστούμε πολύ για τον χρόνο σας. Σας περιμένουμε. (Το σενάριο ολοκληρώθηκε)"
+                ]
+            },
+            easy2: {
+                title: "2/6 - Εύκολο: Ενοικίαση Σπιτιού",
+                botName: "🏠 Ιδιοκτήτης",
+                messages: [
+                    "Γεια σας, έλαβα το μήνυμα που μου αφήσατε σχετικά με την αγγελία για το διαμέρισμα στο κέντρο της πόλης. Δεδομένου ότι υπάρχει αρκετό ενδιαφέρον, θα ήθελα να μάθω αν ενδιαφέρεστε ακόμη ενεργά για τη μίσθωσή του.",
+                    "Πολύ ωραία. Το ακίνητο είναι 55 τετραγωνικά μέτρα, προσφάτως ανακαινισμένο, διαθέτει αυτόνομη θέρμανση φυσικού αερίου και το μηνιαίο μίσθωμα ανέρχεται στα 450 ευρώ. Παρακαλώ, γράψτε μου ποια μέρα και ώρα θα σας εξυπηρετούσε να κανονίσουμε μια συνάντηση για να το δείτε από κοντά.",
+                    "Σύμφωνοι, το σημείωσα. Το διαμέρισμα βρίσκεται στην οδό Ερμού 45, στον 2ο όροφο (το κουδούνι γράφει 'Διαχειριστής'). Μπορείτε να μου επιβεβαιώσετε γραπτώς ότι θα είστε εκεί τη συμφωνημένη ώρα για να μην σας περιμένω άδικα;",
+                    "Εξαιρετικά, τα λέμε τότε από κοντά. Καλό σας απόγευμα! (Το σενάριο ολοκληρώθηκε)"
+                ]
+            },
+            hard1: {
+                title: "3/6 - Δύσκολο: Κβαντική Μηχανική",
+                botName: "🔬 Επιβλέπων Διδάκτωρ",
+                messages: [
+                    "Αξιότιμε/η, κατόπιν ενδελεχούς επισκόπησης του αρχικού προσχεδίου της διπλωματικής σας εργασίας, διαπιστώνω μετά λύπης πως η θεωρητική θεμελίωση αναφορικά με το φαινόμενο της κβαντικής διεμπλοκής (quantum entanglement) παρουσιάζει θεμελιώδη εννοιολογικά και μεθοδολογικά χάσματα.",
+                    "Καθίσταται επιτακτική ανάγκη η ριζική αναδιατύπωση του τρίτου κεφαλαίου. Οφείλετε να δώσετε ιδιαίτερη έμφαση στις παραμετρικές εξισώσεις του Schrödinger και στην πιθανοκρατική ερμηνεία της κυματοσυνάρτησης. Παρακαλώ, απαντήστε μου επιβεβαιώνοντας ότι θα ενσωματώσετε την ανάλυση της αρχής της αβεβαιότητας του Heisenberg στο επόμενο παραδοτέο σας.",
+                    "Επιπρόσθετα, η βιβλιογραφική σας ανασκόπηση κρίνεται ελλιπής στον τομέα της κβαντικής αποκωδικοποίησης. Είναι απολύτως αναγκαίο να συμπεριλάβετε τα πλέον πρόσφατα πειραματικά δεδομένα από τον Μεγάλο Επιταχυντή Αδρονίων. Ενημερώστε με γραπτώς ότι θα μου υποβάλετε το αναθεωρημένο και διορθωμένο αρχείο εντός της τρέχουσας εβδομάδας.",
+                    "Αναμένω το αναθεωρημένο χειρόγραφο πλήρως εναρμονισμένο με τις αυστηρές ακαδημαϊκές προδιαγραφές, προκειμένου να προχωρήσουμε στην τελική έγκριση. (Το σενάριο ολοκληρώθηκε)"
+                ]
+            },
+            hard2: {
+                title: "4/6 - Δύσκολο: Ομαδική Εργασία (Αρχικό Σενάριο)",
+                botName: "Πανεπιστήμιο",
+                messages: [
+                    { sender: "👨‍🏫 Καθηγητής", color: "#8E44AD", text: "Αξιότιμα μέλη της φοιτητικής ομάδας, επικοινωνώ μαζί σας προκειμένου να καταστήσω σαφές πως καθίσταται απολύτως επιτακτική η άμεση ενεργοποίηση των διεπιστημονικών παραδιορθωτικών μηχανισμών και η ενδελεχής αναθεώρηση της υπάρχουσας βιβλιογραφικής ανασκόπησης. Η υπερβολική καθυστέρηση στην προσκόμιση των προκαταρκτικών παραδοτέων θα επιφέρει τον αποκλεισμό του project." },
+                    { sender: "👦 Συμφοιτητής", color: "#E67E22", text: "Ρε συ, τι έστειλε πάλι ο άνθρωπος; Μου βγήκαν τα μάτια να διαβάζω αυτούς τους ακαδημαϊκούς όρους! Μπορείς να μου πεις περιληπτικά, με 2 απλές κουβέντες, τι ακριβώς μας ζήτησε να κάνουμε;" },
+                    { sender: "👦 Συμφοιτητής", color: "#E67E22", text: "ΟΚ κατάλαβα! Έγραψα ένα κομμάτι για την εισαγωγή αλλά είμαι σίγουρος ότι έχει λάθη: 'σιμερα οι ανθροποι με μαθισιακες δισκολιες αντιμετοπιζουν προβλιματα προσβασιμοτιτας'. Μπορείς να το διορθώσεις (με τη βοήθεια του AI) και να μου το ξαναστείλεις;" },
+                    { sender: "👨‍🏫 Καθηγητής", color: "#8E44AD", text: "Παρακαλώ όπως μου υποβάλετε εντός των επόμενων λεπτών την επίσημη απάντηση της ομάδας σχετικά με τη διορθωμένη εισαγωγή. Αναμένω το κείμενό σας να είναι διατυπωμένο με τον δέοντα επαγγελματισμό και τη μέγιστη ακαδημαϊκή αυστηρότητα." },
+                    { sender: "👨‍🏫 Καθηγητής", color: "#8E44AD", text: "Έλαβα την αναφορά σας. Η δομή κρίνεται ικανοποιητική. (Το σενάριο ολοκληρώθηκε)" }
+                ]
+            },
+            med1: {
+                title: "5/6 - Μέτριο: Συνέντευξη για Δουλειά",
+                botName: "👔 HR Manager",
+                messages: [
+                    "Καλησπέρα σας. Επικοινωνώ εκ μέρους του τμήματος Ανθρώπινου Δυναμικού της εταιρείας TechSolutions. Λάβαμε και αξιολογήσαμε θετικά το βιογραφικό σας σημείωμα για τη θέση του Senior Web Developer και θα επιθυμούσαμε να προχωρήσουμε στο επόμενο στάδιο αξιολόγησης.",
+                    "Η διαδικασία προβλέπει μια τεχνική συνέντευξη μέσω τηλεδιάσκεψης. Ιδανικά, θα θέλαμε να την προγραμματίσουμε για την ερχόμενη Παρασκευή. Παράλληλα, παρατηρήσαμε ότι δεν έχετε επισυνάψει κάποιο δείγμα δουλειάς. Παρακαλώ, γράψτε μου τη διαθεσιμότητά σας για την Παρασκευή και επιβεβαιώστε ότι θα μας στείλετε το portfolio σας.",
+                    "Σας ευχαριστούμε για την άμεση ανταπόκριση. Κατά τη διάρκεια της συνέντευξης θα γίνει εκτενής συζήτηση για τα frameworks που αναφέρετε στο βιογραφικό σας. Θα θέλατε να σας προωθήσω εκ των προτέρων τη θεματολογία της συνέντευξης για να προετοιμαστείτε κατάλληλα;",
+                    "Όλα είναι απολύτως ξεκάθαρα. Θα λάβετε τον σύνδεσμο σύνδεσης για την τηλεδιάσκεψη στο email σας. Καλή συνέχεια! (Το σενάριο ολοκληρώθηκε)"
+                ]
+            },
+            med2: {
+                title: "6/6 - Μέτριο: Πρόβλημα Internet",
+                botName: "🛠️ Τεχνική Υποστήριξη",
+                messages: [
+                    "Καλησπέρα σας, καλέσατε το τμήμα τεχνικής υποστήριξης βλαβών δικτύου. Από τον έλεγχο στα συστήματά μας φαίνεται πως αντιμετωπίζετε σοβαρά προβλήματα συνδεσιμότητας. Για να προχωρήσουμε σε απομακρυσμένο διαγνωστικό έλεγχο, παρακαλώ γράψτε μου τον ακριβή αριθμό του σταθερού σας τηλεφώνου.",
+                    "Ευχαριστώ. Εντοπίζω εκτεταμένο θόρυβο και απώλεια συγχρονισμού στη γραμμή σας. Θα χρειαστεί να κάνετε μια 'ψυχρή επανεκκίνηση' του εξοπλισμού σας, αφαιρώντας το router από την πρίζα για ακριβώς 2 λεπτά. Μόλις το κάνετε, γράψτε μου παρακαλώ αν το λαμπάκι με την ένδειξη 'DSL' παραμένει σταθερά αναμμένο ή αν αναβοσβήνει.",
+                    "Εφόσον η ένδειξη δεν σταθεροποιείται, συμπεραίνουμε πως υφίσταται φυσική βλάβη στο εξωτερικό καλωδιακό δίκτυο της περιοχής σας. Είναι απαραίτητη η επιτόπια μετάβαση τεχνικού. Παρακαλώ, ενημερώστε με ποιες ακριβώς ώρες θα παρευρίσκεται κάποιος ενήλικας στον χώρο αύριο το πρωί.",
+                    "Το αίτημά σας καταχωρήθηκε επιτυχώς με κωδικό βλάβης. Ο τεχνικός μας θα επικοινωνήσει μαζί σας μισή ώρα πριν την άφιξή του στον χώρο. Σας ευχαριστούμε για την κατανόηση. (Το σενάριο ολοκληρώθηκε)"
+                ]
+            }
+        };
+
+        // ---------- ΛΟΓΙΚΗ ΑΛΛΑΓΗΣ ΣΕΝΑΡΙΩΝ ----------
+
+        function startSequentialExperiment() {
+            isSandboxMode = false;
+            document.getElementById('ready-for-experiment-btn').style.display = 'none';
+            document.getElementById('panel-accessibility').classList.remove('demo-highlight');
+            document.getElementById('draft-tools').classList.remove('demo-highlight');
+            
+            // Ξεκινάμε από το index 0 (Δύο εύκολα, Δύο δύσκολα, Δύο μέτρια)
+            currentScenarioIndex = 0;
+            startSpecificScenario(scenarioOrder[currentScenarioIndex]);
+        }
+
+        function startSpecificScenario(scenarioKey) {
+            chosenScenarioId = scenarioKey;
+            
+            // Μηδενίζουμε τα στατιστικά για το νέο σενάριο
+            experimentStats = { theme: 0, font: 0, ruler: 0, simplify: 0, bullets: 0, bimodal: 0, spellcheck: 0, formal: 0, friendly: 0, mic: 0, highlight: 0 };
+            
+            isTestMode = true; 
+            testStep = 0; 
+            
+            input.disabled = false; 
+            document.getElementById('sendBtn').disabled = false; 
+            document.getElementById('micBtn').disabled = false; 
+            document.getElementById('draft-tools').style.display = "flex";
+            
+            messagesDiv.innerHTML = ""; 
+            const sysMsg = document.createElement('div'); 
+            sysMsg.style.textAlign = "center"; 
+            sysMsg.style.color = "#7F8C8D"; 
+            sysMsg.style.fontWeight = "bold"; 
+            sysMsg.style.margin = "15px 0"; 
+            sysMsg.style.fontSize = "14px";
+            sysMsg.innerText = `--- 🧪 Έναρξη: ${experimentScenarios[chosenScenarioId].title} ---`; 
+            messagesDiv.appendChild(sysMsg);
+            
+            document.getElementById('welcome-text').innerText = `🔬 ${experimentScenarios[chosenScenarioId].title}`;
+            
             triggerBotMessage();
         }
 
         function triggerBotMessage() {
-            if (experimentScript[testStep]) {
-                const botMsg = experimentScript[testStep];
+            const currentScenario = experimentScenarios[chosenScenarioId];
+            
+            if (testStep < currentScenario.messages.length) {
                 
-                if (botMsg.clear) {
-                    messagesDiv.innerHTML = ""; 
-                    document.getElementById('welcome-text').innerText = `🔬 Δωμάτιο Συνομιλίας: Με τον ${botMsg.room}`;
-                    const sysMsg = document.createElement('div'); 
-                    sysMsg.style.textAlign = "center"; 
-                    sysMsg.style.color = "#7F8C8D"; 
-                    sysMsg.style.fontWeight = "bold"; 
-                    sysMsg.style.margin = "15px 0"; 
-                    sysMsg.style.fontSize = "14px";
-                    sysMsg.innerText = `--- Μεταφερθήκατε στο Chat με τον ${botMsg.room} ---`; 
-                    messagesDiv.appendChild(sysMsg);
-                }
+                // Υποστηρίζει και απλό κείμενο, και αντικείμενο με συγκεκριμένο αποστολέα (για το παλιό σενάριο)
+                const currentMsg = currentScenario.messages[testStep];
+                const textToDisplay = typeof currentMsg === 'string' ? currentMsg : currentMsg.text;
+                const senderToDisplay = typeof currentMsg === 'string' ? currentScenario.botName : currentMsg.sender;
+                const colorToDisplay = typeof currentMsg === 'string' ? "#8E44AD" : (currentMsg.color || "#8E44AD");
                 
-                displayMessage(botMsg.sender, botMsg.text, botMsg.color);
+                displayMessage(senderToDisplay, textToDisplay, colorToDisplay);
                 testStep++; 
+                
+                // Αν μόλις εμφανίστηκε το τελευταίο (καταληκτικό) μήνυμα
+                if (testStep === currentScenario.messages.length) {
+                    input.disabled = true;
+                    document.getElementById('sendBtn').disabled = true;
+                    
+                    // Αποθήκευση των στατιστικών αυτού του σεναρίου
+                    allScenariosStats[chosenScenarioId] = { ...experimentStats };
+                    
+                    setTimeout(showNextScenarioButton, 1500);
+                }
             }
         }
 
-        // ==========================================
-        // 9. ΛΟΓΙΚΗ ΕΡΩΤΗΜΑΤΟΛΟΓΙΟΥ (WIZARD 1-5)
-        // ==========================================
+        function showNextScenarioButton() {
+            const btnDiv = document.createElement('div'); 
+            btnDiv.className = 'message';
+            btnDiv.style.backgroundColor = 'transparent'; 
+            btnDiv.style.padding = '0'; 
+            btnDiv.style.boxShadow = 'none';
+            
+            currentScenarioIndex++;
+            
+            if (currentScenarioIndex < scenarioOrder.length) {
+                // Υπάρχει επόμενο σενάριο
+                btnDiv.innerHTML = `<button onclick="startSpecificScenario('${scenarioOrder[currentScenarioIndex]}')" style="background-color: #27AE60; color: white; font-size: 1.1rem; font-weight: bold; padding: 15px 25px; border: none; border-radius: 12px; cursor: pointer; box-shadow: 0 4px 10px rgba(39, 174, 96, 0.4); width: 100%; margin-top: 5px; transition: transform 0.2s;">➡️ Προχώρησε στο Επόμενο Σενάριο</button>`;
+            } else {
+                // Τελείωσαν όλα τα σενάρια -> Ερωτηματολόγιο
+                btnDiv.innerHTML = `<button onclick="startSurvey()" style="background-color: #8A2BE2; color: white; font-size: 1.1rem; font-weight: bold; padding: 15px 25px; border: none; border-radius: 12px; cursor: pointer; box-shadow: 0 4px 10px rgba(138, 43, 226, 0.4); width: 100%; margin-top: 5px; transition: transform 0.2s;">📋 Έναρξη Ερωτηματολογίου Αξιολόγησης</button>`;
+            }
+            
+            messagesDiv.appendChild(btnDiv); 
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        // ---------- ΛΟΓΙΚΗ ΕΡΩΤΗΜΑΤΟΛΟΓΙΟΥ ----------
+
         const surveyQuestions = [
             { id: "q1_visual", section: "Ενότητα 1: Οπτική Προσβασιμότητα", text: "Η δυνατότητα αλλαγής χρωμάτων και γραμματοσειράς με βοήθησε να διαβάσω πιο ξεκούραστα." },
             { id: "q2_ruler", section: "Ενότητα 1: Οπτική Προσβασιμότητα", text: "Ο ψηφιακός χάρακας με βοήθησε να μην χάνω τη σειρά μου στο κείμενο." },
-            { id: "q3_stress", section: "Ενότητα 2: Διαχείριση Πληροφορίας & AI", text: "Όταν ο καθηγητής έστειλε το μεγάλο κείμενο, ένιωσα άγχος (Information Overload)." },
+            { id: "q3_stress", section: "Ενότητα 2: Διαχείριση Πληροφορίας & AI", text: "Όταν ο συνομιλητής έστειλε τα μεγάλα κείμενα (π.χ. στα δύσκολα σενάρια), ένιωσα άγχος (Information Overload)." },
             { id: "q4_bullets", section: "Ενότητα 2: Διαχείριση Πληροφορίας & AI", text: "Η μετατροπή του κειμένου σε Bullet points με βοήθησε να καταλάβω αμέσως τι έπρεπε να κάνω." },
             { id: "q5_bimodal", section: "Ενότητα 2: Διαχείριση Πληροφορίας & AI", text: "Η Bimodal Ανάγνωση (ήχος + υπογράμμιση) έκανε το κείμενο πιο κατανοητό από ό,τι αν το διάβαζα μόνος μου." },
             { id: "q6_mic", section: "Ενότητα 3: Παραγωγή Γραπτού Λόγου", text: "Η φωνητική πληκτρολόγηση (μικρόφωνο) μείωσε το άγχος μου για την ορθογραφία." },
-            { id: "q7_formal", section: "Ενότητα 3: Παραγωγή Γραπτού Λόγου", text: "Η επιλογή να κάνω το κείμενό μου 'Επίσημο' μέσω AI μου έδωσε σιγουριά για να επικοινωνήσω με τον καθηγητή." }
+            { id: "q7_formal", section: "Ενότητα 3: Παραγωγή Γραπτού Λόγου", text: "Η επιλογή αλλαγής ύφους (πχ Επίσημο) μέσω AI μου έδωσε σιγουριά για να επικοινωνήσω σωστά." }
         ];
 
-        let currentSurveyQ = 0;
+        let currentSurveyQ = 0; 
         const surveyAnswers = {};
 
-        function startSurvey() {
-            document.getElementById('survey-modal').style.display = 'flex';
-            currentSurveyQ = 0;
-            loadSurveyQuestion();
+        function startSurvey() { 
+            document.getElementById('survey-modal').style.display = 'flex'; 
+            currentSurveyQ = 0; 
+            loadSurveyQuestion(); 
         }
 
         const labels = ["1 - Διαφωνώ απόλυτα", "2 - Μάλλον διαφωνώ", "3 - Ούτε / Ούτε", "4 - Μάλλον συμφωνώ", "5 - Συμφωνώ απόλυτα"];
-
-        function updateSurveyLabel(val) {
-            document.getElementById('survey-value-label').innerText = labels[parseInt(val) - 1];
-            surveyAnswers[surveyQuestions[currentSurveyQ].id] = parseInt(val);
+        
+        function updateSurveyLabel(val) { 
+            document.getElementById('survey-value-label').innerText = labels[parseInt(val) - 1]; 
+            surveyAnswers[surveyQuestions[currentSurveyQ].id] = parseInt(val); 
         }
 
         function loadSurveyQuestion() {
-            const q = surveyQuestions[currentSurveyQ];
-            document.getElementById('survey-section').innerText = q.section;
+            const q = surveyQuestions[currentSurveyQ]; 
+            document.getElementById('survey-section').innerText = q.section; 
             document.getElementById('survey-question').innerText = (currentSurveyQ + 1) + ". " + q.text;
             
-            const rangeInput = document.getElementById('survey-range');
-            if(rangeInput) {
-                rangeInput.value = 3; 
-            }
+            const rangeInput = document.getElementById('survey-range'); 
+            if(rangeInput) rangeInput.value = 3; 
+            
             updateSurveyLabel(3); 
-
+            
             document.getElementById('survey-prev-btn').style.visibility = currentSurveyQ === 0 ? 'hidden' : 'visible';
             
             const nextBtn = document.getElementById('survey-next-btn');
-            if (currentSurveyQ === surveyQuestions.length - 1) {
-                nextBtn.innerText = "💾 Υποβολή";
-                nextBtn.style.background = "#27AE60";
-            } else {
-                nextBtn.innerText = "Επόμενη ➡️";
-                nextBtn.style.background = "#4A90E2";
+            if (currentSurveyQ === surveyQuestions.length - 1) { 
+                nextBtn.innerText = "💾 Υποβολή"; 
+                nextBtn.style.background = "#27AE60"; 
+            } else { 
+                nextBtn.innerText = "Επόμενη ➡️"; 
+                nextBtn.style.background = "#4A90E2"; 
             }
         }
 
         function prevSurveyQ() { 
-            if (currentSurveyQ > 0) { currentSurveyQ--; loadSurveyQuestion(); } 
+            if (currentSurveyQ > 0) { 
+                currentSurveyQ--; 
+                loadSurveyQuestion(); 
+            } 
         }
 
         function nextSurveyQ() {
@@ -945,34 +1572,39 @@
             
             if (currentSurveyQ === surveyQuestions.length - 1) {
                 submitFinalSurvey(); 
-            } else {
-                currentSurveyQ++;
-                loadSurveyQuestion();
+            } else { 
+                currentSurveyQ++; 
+                loadSurveyQuestion(); 
             }
         }
 
         async function submitFinalSurvey() {
-            // Στέλνουμε Φύλο, Ηλικία ΚΑΙ Επίπεδο Σπουδών
             const data = {
-                username: myUsername || "Ανώνυμος Συμμετέχων",
-                gender: guestGender || "Ν/Α",
-                age: guestAge || "Ν/Α",
+                username: myUsername || "Ανώνυμος Συμμετέχων", 
+                gender: guestGender || "Ν/Α", 
+                age: guestAge || "Ν/Α", 
                 education: guestEducation || "Ν/Α",
-                ...surveyAnswers
+                ...surveyAnswers, 
+                stats: allScenariosStats 
             };
-
+            
             try {
-                const res = await fetch('/api/submit-test', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(data)
+                const res = await fetch('/api/submit-test', { 
+                    method: 'POST', 
+                    headers: { 'Content-Type': 'application/json' }, 
+                    body: JSON.stringify(data) 
                 });
-                if (res.ok) {
-                    alert("🎉 Σας ευχαριστούμε θερμά! Το πείραμα ολοκληρώθηκε επιτυχώς.");
-                    document.getElementById('survey-modal').style.display = 'none';
+                
+                if (res.ok) { 
+                    alert("🎉 Σας ευχαριστούμε θερμά! Το πείραμα ολοκληρώθηκε επιτυχώς."); 
+                    document.getElementById('survey-modal').style.display = 'none'; 
                     window.location.reload(); 
-                } else { alert("Σφάλμα κατά την αποθήκευση."); }
-            } catch (err) { alert("Πρόβλημα σύνδεσης με τον server."); }
+                } else {
+                    alert("Σφάλμα κατά την αποθήκευση.");
+                }
+            } catch (err) { 
+                alert("Πρόβλημα σύνδεσης με τον server."); 
+            }
         }
     </script>
 </body>

@@ -9,15 +9,24 @@ const bcrypt = require('bcryptjs');
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
+
+// Αρχικοποίηση του GROQ API (Llama 3)
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
 app.use(express.json()); 
 
+// ==========================================
+// 1. ΣΥΝΔΕΣΗ ΜΕ ΤΗ ΒΑΣΗ ΔΕΔΟΜΕΝΩΝ (MongoDB)
+// ==========================================
 mongoose.connect(process.env.MONGO_URI)
     .then(() => console.log('✅ Επιτυχής σύνδεση στη MongoDB!'))
     .catch(err => console.error('❌ Πρόβλημα με τη MongoDB:', err));
 
-// Schema Χρηστών
+// ==========================================
+// 2. ΣΧΗΜΑΤΑ ΒΑΣΗΣ ΔΕΔΟΜΕΝΩΝ (SCHEMAS)
+// ==========================================
+
+// Schema Χρηστών & Επισκεπτών
 const userSchema = new mongoose.Schema({
     username: { type: String, required: true, unique: true },
     password: { type: String, required: true },
@@ -26,7 +35,7 @@ const userSchema = new mongoose.Schema({
 });
 const User = mongoose.model('User', userSchema);
 
-// Schema Μηνυμάτων
+// Schema Μηνυμάτων Chat
 const messageSchema = new mongoose.Schema({
     sender: String,
     receiver: String, 
@@ -35,29 +44,61 @@ const messageSchema = new mongoose.Schema({
 });
 const Message = mongoose.model('Message', messageSchema);
 
-// Schema Ερωτηματολογίου (Με Φύλο, Ηλικία ΚΑΙ Επίπεδο Σπουδών)
+// Υπο-σχήμα για την καταγραφή των εργαλείων (Analytics)
+const statsSchema = {
+    simplify: { type: Number, default: 0 },
+    bullets: { type: Number, default: 0 },
+    font: { type: Number, default: 0 },
+    theme: { type: Number, default: 0 },
+    bimodal: { type: Number, default: 0 },
+    ruler: { type: Number, default: 0 },
+    friendly: { type: Number, default: 0 },
+    spellcheck: { type: Number, default: 0 },
+    formal: { type: Number, default: 0 },
+    mic: { type: Number, default: 0 },
+    highlight: { type: Number, default: 0 }
+};
+
+// Schema για το τελικό Ερωτηματολόγιο και τα δεδομένα του Πειράματος
 const testResultSchema = new mongoose.Schema({
     username: String,
     gender: { type: String, default: "Ν/Α" },
     age: { type: String, default: "Ν/Α" },
     education: { type: String, default: "Ν/Α" },
-    q1_visual: Number,
-    q2_ruler: Number,
-    q3_stress: Number,
-    q4_bullets: Number,
-    q5_bimodal: Number,
-    q6_mic: Number,
+    
+    // Απαντήσεις από το ερωτηματολόγιο (Κλίμακα 1-5)
+    q1_visual: Number, 
+    q2_ruler: Number, 
+    q3_stress: Number, 
+    q4_bullets: Number, 
+    q5_bimodal: Number, 
+    q6_mic: Number, 
     q7_formal: Number,
+    
+    // Αποθήκευση στατιστικών (πόσες φορές πατήθηκε τι) ξεχωριστά για ΚΑΘΕ σενάριο!
+    stats_easy1: statsSchema,
+    stats_easy2: statsSchema,
+    stats_hard1: statsSchema,
+    stats_hard2: statsSchema,
+    stats_med1: statsSchema,
+    stats_med2: statsSchema,
+    
     timestamp: { type: Date, default: Date.now }
 });
 const TestResult = mongoose.model('TestResult', testResultSchema);
 
-// --- API ROUTES ---
+// ==========================================
+// 3. API ROUTES (Λειτουργίες HTTP)
+// ==========================================
+
+// Εγγραφή Χρήστη
 app.post('/api/register', async (req, res) => {
     try {
         const { username, password } = req.body;
         const existingUser = await User.findOne({ username });
-        if (existingUser) return res.status(400).json({ message: "Το όνομα χρήστη υπάρχει ήδη!" });
+        if (existingUser) {
+            return res.status(400).json({ message: "Το όνομα χρήστη υπάρχει ήδη!" });
+        }
         const hashedPassword = await bcrypt.hash(password, 10);
         const newUser = new User({ username, password: hashedPassword });
         await newUser.save();
@@ -67,50 +108,66 @@ app.post('/api/register', async (req, res) => {
     }
 });
 
+// Σύνδεση Χρήστη
 app.post('/api/login', async (req, res) => {
     try {
         const { username, password } = req.body;
         const user = await User.findOne({ username });
-        if (!user) return res.status(400).json({ message: "Λάθος όνομα χρήστη ή κωδικός." });
+        if (!user) {
+            return res.status(400).json({ message: "Λάθος όνομα χρήστη ή κωδικός." });
+        }
         const isMatch = await bcrypt.compare(password, user.password);
-        if (!isMatch) return res.status(400).json({ message: "Λάθος όνομα χρήστη ή κωδικός." });
+        if (!isMatch) {
+            return res.status(400).json({ message: "Λάθος όνομα χρήστη ή κωδικός." });
+        }
         res.status(200).json({ message: "Επιτυχής σύνδεση!", username: user.username, lives: user.lives });
     } catch (error) { 
         res.status(500).json({ message: "Σφάλμα διακομιστή." }); 
     }
 });
 
-// Είσοδος Επισκέπτη (Guest)
+// Σύνδεση Guest (Επισκέπτη Πειράματος)
 app.post('/api/guest-login', async (req, res) => {
     try {
         const guestCount = await User.countDocuments({ username: /^Guest_/ });
         const guestName = `Guest_${guestCount + 1}`;
         const hashedPassword = await bcrypt.hash(Math.random().toString(36), 10);
+        
         const newGuest = new User({ username: guestName, password: hashedPassword });
         await newGuest.save();
+        
         res.status(200).json({ message: "Επιτυχής είσοδος επισκέπτη!", username: guestName, lives: 3 });
     } catch (error) { 
         res.status(500).json({ message: "Σφάλμα κατά τη δημιουργία επισκέπτη." }); 
     }
 });
 
-// Αποθήκευση Ερωτηματολογίου (Ενημερωμένο)
+// Αποθήκευση Δεδομένων Πειράματος & Ερωτηματολογίου
 app.post('/api/submit-test', async (req, res) => {
     try {
-        const { username, gender, age, education, q1_visual, q2_ruler, q3_stress, q4_bullets, q5_bimodal, q6_mic, q7_formal } = req.body;
+        const { username, gender, age, education, q1_visual, q2_ruler, q3_stress, q4_bullets, q5_bimodal, q6_mic, q7_formal, stats } = req.body;
         
+        const getStats = (scenario) => stats && stats[scenario] ? stats[scenario] : {};
+
         const newResult = new TestResult({
-            username: username || "Ανώνυμος",
-            gender: gender || "Ν/Α",
-            age: age || "Ν/Α",
+            username: username || "Ανώνυμος", 
+            gender: gender || "Ν/Α", 
+            age: age || "Ν/Α", 
             education: education || "Ν/Α",
-            q1_visual,
-            q2_ruler,
-            q3_stress,
-            q4_bullets,
-            q5_bimodal,
-            q6_mic,
-            q7_formal
+            q1_visual, 
+            q2_ruler, 
+            q3_stress, 
+            q4_bullets, 
+            q5_bimodal, 
+            q6_mic, 
+            q7_formal,
+            
+            stats_easy1: getStats('easy1'),
+            stats_easy2: getStats('easy2'),
+            stats_hard1: getStats('hard1'),
+            stats_hard2: getStats('hard2'),
+            stats_med1:  getStats('med1'),
+            stats_med2:  getStats('med2'),
         });
 
         await newResult.save();
@@ -121,56 +178,78 @@ app.post('/api/submit-test', async (req, res) => {
     }
 });
 
-// Εξαγωγή Excel (CSV) (Ενημερωμένο με την 4η στήλη)
+// Εξαγωγή σε μορφή CSV (Excel)
 app.get('/api/export-results', async (req, res) => {
     try {
         const results = await TestResult.find({});
+        const tools = ['simplify', 'bullets', 'font', 'theme', 'bimodal', 'ruler', 'friendly', 'spellcheck', 'formal', 'mic', 'highlight'];
+        const scenarios = ['easy1', 'easy2', 'hard1', 'hard2', 'med1', 'med2'];
         
-        // Ορισμός των στηλών (Headers) με προσθήκη "Επίπεδο Σπουδών"
-        let csvContent = 'Ημερομηνία,Όνομα Χρήστη,Φύλο,Ηλικία,Επίπεδο Σπουδών,Q1-Χρώματα/Γραμματοσειρά,Q2-Χάρακας,Q3-Άγχος/Overload,Q4-Bullets,Q5-Bimodal Ήχος,Q6-Μικρόφωνο/Άγχος,Q7-Επίσημο Ύφος/Σιγουριά\n';
+        let csvContent = 'Ημερομηνία,Όνομα Χρήστη,Φύλο,Ηλικία,Επίπεδο Σπουδών,Q1-Χρώματα/Γραμματοσειρά,Q2-Χάρακας,Q3-Άγχος/Overload,Q4-Bullets,Q5-Bimodal Ήχος,Q6-Μικρόφωνο/Άγχος,Q7-Επίσημο Ύφος/Σιγουριά';
+        
+        // Δημιουργία των Headers (Επικεφαλίδων) για τα 11 εργαλεία στα 6 σενάρια
+        scenarios.forEach(scen => {
+            tools.forEach(tool => {
+                csvContent += `,${scen}_${tool}`;
+            });
+        });
+        csvContent += '\n';
         
         results.forEach(r => {
             const formattedDate = r.timestamp ? r.timestamp.toISOString() : "Ν/Α";
-            const row = [
-                formattedDate,
-                r.username || "Ανώνυμος",
-                r.gender || "Ν/Α",
-                r.age || "Ν/Α",
+            
+            let row = [
+                formattedDate, 
+                r.username || "Ανώνυμος", 
+                r.gender || "Ν/Α", 
+                r.age || "Ν/Α", 
                 r.education || "Ν/Α",
-                r.q1_visual,
-                r.q2_ruler,
-                r.q3_stress,
-                r.q4_bullets,
-                r.q5_bimodal,
-                r.q6_mic,
+                r.q1_visual, 
+                r.q2_ruler, 
+                r.q3_stress, 
+                r.q4_bullets, 
+                r.q5_bimodal, 
+                r.q6_mic, 
                 r.q7_formal
             ].map(val => `"${val !== undefined && val !== null ? val : ''}"`).join(",");
+            
+            scenarios.forEach(scen => {
+                const scenStats = r[`stats_${scen}`] || {};
+                tools.forEach(tool => {
+                    row += `,"${scenStats[tool] || 0}"`;
+                });
+            });
             
             csvContent += row + "\n";
         });
 
         res.setHeader('Content-Type', 'text/csv; charset=utf-8');
         res.setHeader('Content-Disposition', 'attachment; filename=experiment_results.csv');
-        // Προσθήκη UTF-8 BOM (\uFEFF) για σωστή ανάγνωση των Ελληνικών από το Excel
         res.send('\uFEFF' + csvContent);
     } catch (error) { 
         console.error("Σφάλμα κατά την εξαγωγή:", error);
-        res.status(500).send("Σφάλμα κατά την εξαγωγή των δεδομένων."); 
+        res.status(500).send("Σφάλμα εξαγωγής."); 
     }
 });
 
-app.get('/', (req, res) => { res.sendFile(__dirname + '/index.html'); });
+// Εξυπηρέτηση του index.html
+app.get('/', (req, res) => { 
+    res.sendFile(__dirname + '/index.html'); 
+});
 
-// --- SOCKET.IO ---
+// ==========================================
+// 4. SOCKET.IO (Πραγματικός Χρόνος & AI)
+// ==========================================
+
 io.on('connection', (socket) => {
     
-    // Ανανέωση των Scoreboards
+    // Ενημέρωση του Scoreboard
     const broadcastScoreboard = async () => {
         const topUsers = await User.find({ username: { $not: /^Guest_/i } }, 'username highScore').sort({ highScore: -1 }).limit(5);
         io.emit('update_scoreboard', topUsers);
     };
 
-    // Συνάρτηση που στέλνει τους χρήστες ΚΡΥΒΟΝΤΑΣ τους Guest
+    // Ενημέρωση των Επαφών
     const broadcastContacts = async () => {
         const allUsers = await User.find({}, 'username');
         const contactNames = allUsers.map(u => u.username).filter(name => !name.toLowerCase().startsWith('guest_'));
@@ -179,14 +258,14 @@ io.on('connection', (socket) => {
 
     socket.on('user_connected', async (username) => {
         socket.join(username); 
-        broadcastScoreboard();
+        broadcastScoreboard(); 
         broadcastContacts(); 
     });
 
     socket.on('fetch_private_chat', async (data) => {
         const { me, other } = data;
-        const history = await Message.find({
-            $or: [ { sender: me, receiver: other }, { sender: other, receiver: me } ]
+        const history = await Message.find({ 
+            $or: [ { sender: me, receiver: other }, { sender: other, receiver: me } ] 
         }).sort({ timestamp: 1 }).limit(50);
         socket.emit('load_history', history);
     });
@@ -198,78 +277,168 @@ io.on('connection', (socket) => {
         socket.emit('receive_private_message', data); 
     });
 
+    // Καταχώρηση σκορ για το Snake Game
     socket.on('submit_score', async (data) => {
         const { username, score } = data;
         const user = await User.findOne({ username });
-        if (user && score > user.highScore) {
-            user.highScore = score;
-            await user.save();
+        if (user && score > user.highScore) { 
+            user.highScore = score; 
+            await user.save(); 
             broadcastScoreboard(); 
         }
     });
     
+    // Διαχείριση των Ζωών
     socket.on('use_life', async (username) => {
         const user = await User.findOne({ username });
-        if (user && user.lives > 0) {
-            user.lives -= 1;
-            await user.save();
-            socket.emit('lives_updated', user.lives);
-            socket.emit('start_game_now');
+        if (user && user.lives > 0) { 
+            user.lives -= 1; 
+            await user.save(); 
+            socket.emit('lives_updated', user.lives); 
+            socket.emit('start_game_now'); 
         } else {
             socket.emit('no_lives');
         }
     });
 
+    // Bonus ζωής για σωστή ορθογραφία
     socket.on('check_spelling_reward', async (data) => {
         const { username, text } = data;
-        const wordCount = text.trim().split(/\s+/).length;
-        if (wordCount < 5) return;
+        if (text.trim().split(/\s+/).length < 5) return;
+        
         try {
-            const prompt = `Λειτουργείς ως επιεικής δάσκαλος. Έλεγξε το παρακάτω κείμενο ΜΟΝΟ για ξεκάθαρα ορθογραφικά ή τονικά λάθη. ΠΡΕΠΕΙ ΝΑ ΑΓΝΟΗΣΕΙΣ: σημεία στίξης, κεφαλαία/μικρά, emoji, κύρια ονόματα. Αν το κείμενο ΔΕΝ έχει ορθογραφικά λάθη: ΣΩΣΤΟ Αν το κείμενο ΕΧΕΙ χοντρά ορθογραφικά λάθη: ΛΑΘΟΣ Κείμενο: "${text}"`;
-            const completion = await groq.chat.completions.create({ messages: [{ role: "user", content: prompt }], model: "llama-3.3-70b-versatile", temperature: 0.0 });
-            const answer = completion.choices[0].message.content.trim().toUpperCase();
-            if (answer.includes("ΣΩΣΤΟ")) {
+            const prompt = `Λειτουργείς ως επιεικής δάσκαλος. Έλεγξε το παρακάτω κείμενο ΜΟΝΟ για ξεκάθαρα ορθογραφικά ή τονικά λάθη. Αγνόησε σημεία στίξης. Αν δεν έχει λάθη: ΣΩΣΤΟ Αν έχει χοντρά λάθη: ΛΑΘΟΣ Κείμενο: "${text}"`;
+            const completion = await groq.chat.completions.create({ 
+                messages: [{ role: "user", content: prompt }], 
+                model: "llama-3.3-70b-versatile", 
+                temperature: 0.0 
+            });
+            if (completion.choices[0].message.content.trim().toUpperCase().includes("ΣΩΣΤΟ")) {
                 const user = await User.findOne({ username });
-                if (user) {
+                if (user) { 
                     user.lives += 1; 
-                    await user.save();
+                    await user.save(); 
                     socket.emit('reward_won', user.lives); 
                 }
             }
-        } catch (error) { console.error("Σφάλμα ελέγχου ορθογραφίας:", error); }
+        } catch (error) { 
+            console.error("Σφάλμα ελέγχου ορθογραφίας:", error); 
+        }
     });
 
+ // ==========================================
+    // LLM VALIDATION ΓΙΑ ΤΑ ΜΗΝΥΜΑΤΑ ΤΟΥ ΧΡΗΣΤΗ (ΙΣΟΡΡΟΠΗΜΕΝΟΣ ΕΛΕΓΧΟΣ)
+    // ==========================================
+    socket.on('validate_experiment_reply', async (data) => {
+        try {
+            const prompt = `Είσαι ένας δίκαιος και ισορροπημένος αξιολογητής διαλόγου. 
+Το προηγούμενο μήνυμα που έλαβε ο χρήστης ήταν: "${data.botText}"
+Ο χρήστης απάντησε: "${data.userText}"
+
+ΣΚΟΠΟΣ: Να ελέγξεις αν ο χρήστης διάβασε και κατανόησε στοιχειωδώς το μήνυμα, χωρίς να απαιτείς τέλεια ή εξειδικευμένη διατύπωση.
+
+ΟΔΗΓΙΕΣ ΓΙΑ PASS (ΕΓΚΡΙΣΗ):
+1. Η απάντηση πρέπει να δείχνει ότι ο χρήστης έπιασε το νόημα της συζήτησης. 
+2. Αν του ζητείται επιβεβαίωση (π.χ. στα δύσκολα σενάρια "θα το διορθώσετε;"), απαντήσεις όπως "Θα προσπαθήσω να τα βελτιώσω", "Μάλιστα, κατάλαβα", "Θα το φτιάξω" είναι ΑΠΟΛΥΤΩΣ ΣΩΣΤΕΣ (PASS). Δεν χρειάζεται καμία επιστημονική ανάλυση.
+3. Αν του ζητείται μια απλή πληροφορία (π.χ. "τι ώρα/μέρα βολεύει;"), αρκεί να δώσει μια σχετική απάντηση (π.χ. "το απόγευμα", "στις 5", "την άλλη εβδομάδα").
+4. Αγνοούμε εντελώς ορθογραφικά, γραμματικά και συντακτικά λάθη.
+
+ΟΔΗΓΙΕΣ ΓΙΑ FAIL (ΑΠΟΡΡΙΨΗ):
+1. Απόρριψε ένα σκέτο "ΟΚ", "Ναι" ή "Καλά" ΑΝ η ερώτηση απαιτούσε συγκεκριμένη πληροφορία (π.χ. Αν η ερώτηση είναι "Ποια μέρα θέλετε να έρθετε;" και απαντήσει σκέτο "Ναι", είναι FAIL).
+2. Απόρριψε κείμενα που είναι απλά χτύπημα στο πληκτρολόγιο (π.χ. "ασδφ", "qwerty", "123").
+3. Απόρριψε εντελώς άσχετες απαντήσεις που δεν κολλάνε καθόλου στο θέμα (π.χ. "πεινάω", "τι κάνεις;").
+
+Απάντησε ΑΥΣΤΗΡΑ και ΜΟΝΟ με τη λέξη PASS αν εγκρίνεται, ή με τη λέξη FAIL αν απορρίπτεται.`;
+
+            const completion = await groq.chat.completions.create({ 
+                messages: [{ role: "user", content: prompt }], 
+                model: "llama-3.3-70b-versatile", 
+                temperature: 0.1 
+            });
+            
+            const answer = completion.choices[0].message.content.trim().toUpperCase();
+            
+            // Επιστρέφουμε αποτέλεσμα
+            socket.emit('validation_result', { valid: answer.includes("PASS") });
+            
+        } catch (error) { 
+            console.error("Σφάλμα αξιολόγησης AI:", error); 
+            // Σε περίπτωση σφάλματος του API, περνάμε την απάντηση για να μη διακοπεί το πείραμα
+            socket.emit('validation_result', { valid: true });
+        }
+    });
+
+    // ==========================================
+    // ΛΟΙΠΑ AI ΕΡΓΑΛΕΙΑ (Ορθογραφία, Ύφος, Απλοποίηση)
+    // ==========================================
     const strictPrompt = "Απάντησε ΑΥΣΤΗΡΑ ΚΑΙ ΜΟΝΟ με το τελικό κείμενο, χωρίς καμία απολύτως εισαγωγή, σχόλιο ή επεξήγηση.";
+    
     socket.on('draft_assistant', async (data) => {
         try {
             let prompt = "";
-            if (data.type === 'spellcheck') prompt = `Διόρθωσε όλα τα ορθογραφικά, τονικά και συντακτικά λάθη στο παρακάτω κείμενο, κρατώντας το ίδιο νόημα. ${strictPrompt} Κείμενο: "${data.text}"`;
-            else if (data.type === 'formal') prompt = `Μετάτρεψε το παρακάτω κείμενο σε αυστηρά επίσημο, επαγγελματικό και ευγενικό ύφος. ${strictPrompt} Κείμενο: "${data.text}"`;
-            else if (data.type === 'friendly') prompt = `Μετάτρεψε το παρακάτω κείμενο σε πολύ φιλικό, χαλαρό και ίσως λίγο αστείο ύφος. ${strictPrompt} Κείμενο: "${data.text}"`;
-            const completion = await groq.chat.completions.create({ messages: [{ role: "user", content: prompt }], model: "llama-3.3-70b-versatile", temperature: 0.7 });
-            socket.emit('draft_response', { suggestedText: completion.choices[0].message.content.trim(), type: data.type });
-        } catch (error) { console.error(error); }
+            if (data.type === 'spellcheck') {
+                prompt = `Διόρθωσε όλα τα ορθογραφικά, τονικά και συντακτικά λάθη στο παρακάτω κείμενο, κρατώντας το ίδιο νόημα. ${strictPrompt} Κείμενο: "${data.text}"`;
+            } else if (data.type === 'formal') {
+                prompt = `Μετάτρεψε το παρακάτω κείμενο σε αυστηρά επίσημο, επαγγελματικό και ευγενικό ύφος. ${strictPrompt} Κείμενο: "${data.text}"`;
+            } else if (data.type === 'friendly') {
+                prompt = `Μετάτρεψε το παρακάτω κείμενο σε πολύ φιλικό, χαλαρό και ίσως λίγο αστείο ύφος. ${strictPrompt} Κείμενο: "${data.text}"`;
+            }
+            
+            const completion = await groq.chat.completions.create({ 
+                messages: [{ role: "user", content: prompt }], 
+                model: "llama-3.3-70b-versatile", 
+                temperature: 0.7 
+            });
+            
+            socket.emit('draft_response', { 
+                suggestedText: completion.choices[0].message.content.trim(), 
+                type: data.type 
+            });
+        } catch (error) { 
+            console.error(error); 
+        }
     });
 
     socket.on('simplify_request', async (textToSimplify) => {
         try {
             const prompt = `Απλοποίησε το παρακάτω κείμενο για ένα άτομο με δυσλεξία. Κάνε το πιο ευανάγνωστο. Στο τέλος, δώσε μου 2-3 λέξεις κλειδιά σε μορφή λίστας. Κείμενο: "${textToSimplify}"`;
-            const completion = await groq.chat.completions.create({ messages: [{ role: "user", content: prompt }], model: "llama-3.3-70b-versatile" });
-            socket.emit('ai_response', { text: completion.choices[0].message.content, type: "Απλοποιημένο Κείμενο" });
-        } catch (error) { console.error(error); }
+            
+            const completion = await groq.chat.completions.create({ 
+                messages: [{ role: "user", content: prompt }], 
+                model: "llama-3.3-70b-versatile" 
+            });
+            
+            socket.emit('ai_response', { 
+                text: completion.choices[0].message.content, 
+                type: "Απλοποιημένο Κείμενο" 
+            });
+        } catch (error) { 
+            console.error(error); 
+        }
     });
 
     socket.on('bullet_request', async (textToBullet) => {
         try {
             const prompt = `Μετάτρεψε το παρακάτω κείμενο σε λίστα με bullet points. Στο τέλος, δώσε μου 2-3 λέξεις κλειδιά σε μορφή λίστας. Κείμενο: "${textToBullet}"`;
-            const completion = await groq.chat.completions.create({ messages: [{ role: "user", content: prompt }], model: "llama-3.3-70b-versatile" });
-            socket.emit('ai_response', { text: completion.choices[0].message.content, type: "Κύρια Σημεία (Bullets)" });
-        } catch (error) { console.error(error); }
+            
+            const completion = await groq.chat.completions.create({ 
+                messages: [{ role: "user", content: prompt }], 
+                model: "llama-3.3-70b-versatile" 
+            });
+            
+            socket.emit('ai_response', { 
+                text: completion.choices[0].message.content, 
+                type: "Κύρια Σημεία (Bullets)" 
+            });
+        } catch (error) { 
+            console.error(error); 
+        }
     });
 });
 
+// Εκκίνηση Διακομιστή
 server.listen(3000, () => {
     console.log('==================================================');
-    console.log('🚀 Ο Server (Με Πείραμα & Κρυφούς Guests) τρέχει!');
+    console.log('🚀 Ο Server (Διαδοχικά Σενάρια, Κατανόηση LLM & Analytics) τρέχει!');
     console.log('==================================================');
 });
