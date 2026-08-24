@@ -612,7 +612,7 @@
                     </div>
                     
                     <button id="highlightToggleBtn" onclick="toggleHighlights()" style="background-color: #F1C40F; color: #333; border: 2px solid #D4AC0D; padding: 8px; width: 100%; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold; margin-bottom: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">👆 Επισήμανση Λέξεων</button>
-                    <button id="fontToggleBtn" onclick="toggleDyslexicFont()" style="background-color: #9B59B6; color: white; border: none; padding: 8px; width: 100%; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold;">🅰️ Γραμματοσειρά Δυσλεξίας</button>
+                    <button id="fontToggleBtn" onclick="toggleDyslexicFont()" style="background-color: #9B59B6; color: white; border: none; padding: 8px; width: 100%; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold;">🅰️ Γραμματοσειρά Ενδεδειγμένη</button>
                     <button style="background-color: #34495E; color: white; border: none; padding: 8px; width: 100%; font-size: 13px; font-weight: bold; border-radius: 6px; cursor: pointer; margin-top: 8px;" onclick="toggleRuler()">📏 Χάρακας Ανάγνωσης</button>
                     
                     <hr style="margin: 15px 0; border: 0; border-top: 1px solid #eee;">
@@ -711,12 +711,17 @@
             easy1: {}, easy2: {}, hard1: {}, hard2: {}, med1: {}, med2: {}
         };
         
+        // Αποθηκεύει τη βαθμολογία δυσκολίας που βάζει ο χρήστης για το κάθε σενάριο
+        let scenarioDifficulties = {
+            easy1: null, easy2: null, hard1: null, hard2: null, med1: null, med2: null
+        };
+        
         let isSandboxMode = false;
         let isTestMode = false;
         let testStep = 0;
         let pendingUserText = ""; 
         
-        // Η ΣΕΙΡΑ ΤΩΝ ΣΕΝΑΡΙΩΝ: ΔΥΟ ΕΥΚΟΛΑ, ΔΥΟ ΔΥΣΚΟΛΑ, ΔΥΟ ΜΕΤΡΙΑ
+        // Η ΣΕΙΡΑ ΤΩΝ ΣΕΝΑΡΙΩΝ
         const scenarioOrder = ['easy1', 'easy2', 'hard1', 'hard2', 'med1', 'med2'];
         let currentScenarioIndex = 0;
         let chosenScenarioId = ""; 
@@ -765,10 +770,10 @@
         function toggleDyslexicFont() { 
             document.body.classList.toggle('dyslexic-font'); 
             if (document.body.classList.contains('dyslexic-font')) {
-                document.getElementById('fontToggleBtn').innerHTML = '🅰️ Κανονική Γραμματοσειρά';
+                document.getElementById('fontToggleBtn').innerHTML = '🅰️ Γραμματοσειρά default';
                 trackToolUsage('font');
             } else {
-                document.getElementById('fontToggleBtn').innerHTML = '🅰️ Γραμματοσειρά Δυσλεξίας';
+                document.getElementById('fontToggleBtn').innerHTML = '🅰️ Γραμματοσειρά Ενδεδειγμένη';
             }
         }
 
@@ -1052,8 +1057,8 @@
                 <p class="msg-text">${processedText}</p>
                 <div class="ai-tools">
                     <button class="simplify-btn" onclick="requestAI(this, 'simplify_request')">✨ Απλοποίηση</button>
-                    <button class="bullet-btn" onclick="requestAI(this, 'bullet_request')">📝 Σημεία</button>
-                    <button class="audio-btn" style="width: auto; margin-top: 0;" onclick="toggleReadAloud('${text.replace(/'/g, "\\'")}', this.closest('.message').querySelector('.msg-text'))">🔊 Bimodal Ανάγνωση</button>
+                    <button class="bullet-btn" onclick="requestAI(this, 'bullet_request')">📝 Bullet point</button>
+                    <button class="audio-btn" style="width: auto; margin-top: 0;" onclick="toggleReadAloud('${text.replace(/'/g, "\\'")}', this.closest('.message').querySelector('.msg-text'))">🔊 Ανάγνωση Κειμένου</button>
                 </div>`;
             messagesDiv.appendChild(msgElement); 
             messagesDiv.scrollTop = messagesDiv.scrollHeight; 
@@ -1162,7 +1167,7 @@
                 
                 const aiResponseDiv = document.createElement('div'); 
                 aiResponseDiv.className = 'ai-response';
-                aiResponseDiv.innerHTML = `<strong>🤖 ${data.type}:</strong><br><br><span class="ai-spoken-text">${formattedText.replace(/\n/g, '<br>')}</span><button class="audio-btn" style="width:100%; margin-top:10px;" onclick="toggleReadAloud('${data.text.replace(/[*#_'-]/g, '').replace(/\n/g, ' ')}', this.previousSibling)">🔊 Bimodal Ανάγνωση</button>`;
+                aiResponseDiv.innerHTML = `<strong>🤖 ${data.type}:</strong><br><br><span class="ai-spoken-text">${formattedText.replace(/\n/g, '<br>')}</span><button class="audio-btn" style="width:100%; margin-top:10px;" onclick="toggleReadAloud('${data.text.replace(/[*#_'-]/g, '').replace(/\n/g, ' ')}', this.previousSibling)">🔊 Ανάγνωση Κειμένου</button>`;
                 
                 msgDiv.appendChild(aiResponseDiv); 
                 window.currentActiveButton.innerText = "✅ Έτοιμο"; 
@@ -1274,8 +1279,8 @@
             { title: "Καλώς ήρθατε στο Πείραμα!", icon: "👋", text: "Σας ευχαριστούμε για τη συμμετοχή! Πριν ξεκινήσετε, ας δούμε γρήγορα τα έξυπνα εργαλεία προσβασιμότητας." },
             { title: "🎨 Χρώματα & Γραμματοσειρά", icon: "🅰️", text: "Στο μενού αριστερά, μπορείτε να αλλάξετε το χρώμα του φόντου και να ενεργοποιήσετε τη γραμματοσειρά OpenDyslexic." },
             { title: "📏 Ψηφιακός Χάρακας", icon: "📐", text: "Πατώντας 'Χάρακας Ανάγνωσης', δημιουργείται οριζόντια μπάρα που ακολουθεί το ποντίκι σας." },
-            { title: "✨ Απλοποίηση & Σημεία", icon: "📝", text: "Κάτω από κάθε μήνυμα, υπάρχουν AI εργαλεία 'Απλοποίηση' ή 'Σημεία' για κατανοητές περιλήψεις." },
-            { title: "🔊 Bimodal Ανάγνωση", icon: "🎧", text: "Το κουμπί 'Bimodal Ανάγνωση' διαβάζει δυνατά το κείμενο με ταυτόχρονη φωτεινή υπογράμμιση." },
+            { title: "✨ Απλοποίηση & Bullet points", icon: "📝", text: "Κάτω από κάθε μήνυμα, υπάρχουν AI εργαλεία 'Απλοποίηση' ή 'Bullet point' για κατανοητές περιλήψεις." },
+            { title: "🔊 Ανάγνωση Κειμένου", icon: "🎧", text: "Το κουμπί 'Ανάγνωση Κειμένου' διαβάζει δυνατά το κείμενο με ταυτόχρονη φωτεινή υπογράμμιση." },
             { title: "🎤 Υπαγόρευση & Βοηθός", icon: "✍️", text: "Πατήστε το μικρόφωνο 🎤 για ομιλία και τα εργαλεία 'Ορθογραφία', 'Επίσημο', 'Φιλικό' για διόρθωση." },
             { title: "Έτοιμοι για Εξάσκηση!", icon: "🚀", text: "Πατώντας 'Τέλος Οδηγού', θα μεταβείτε στο Sandbox για να δοκιμάσετε υποχρεωτικά τα εργαλεία!" }
         ];
@@ -1346,8 +1351,8 @@
                     <span class="check-item" id="check-formal">👔 Επίσημο</span>
                     <span class="check-item" id="check-friendly">🎭 Φιλικό</span>
                     <span class="check-item" id="check-simplify">✨ Απλοποίηση</span>
-                    <span class="check-item" id="check-bullets">📝 Σημεία</span>
-                    <span class="check-item" id="check-bimodal">🔊 Ήχος (Bimodal)</span>
+                    <span class="check-item" id="check-bullets">📝 Bullet point</span>
+                    <span class="check-item" id="check-bimodal">🔊 Ανάγνωση Κειμένου</span>
                     <span class="check-item" id="check-highlight">👆 Κίτρινη Λέξη</span>
                 </div>
             `;
@@ -1355,10 +1360,10 @@
             displayMessage("🤖 Σύστημα Sandbox", "Γράψε ένα δικό σου μήνυμα, πάτα τα εργαλεία στα αριστερά, και δοκίμασε να πατήσεις το κουμπί 'Επισήμανση Λέξεων'!", "#8E44AD");
         }
 
-        // ---------- ΣΕΝΑΡΙΑ (6 ΣΥΝΟΛΙΚΑ - ΠΙΟ ΜΕΓΑΛΑ & ΚΑΘΟΔΗΓΗΤΙΚΑ) ----------
+        // ---------- ΣΕΝΑΡΙΑ (6 ΣΥΝΟΛΙΚΑ) ----------
         const experimentScenarios = {
             easy1: {
-                title: "1/6 - Εύκολο: Ραντεβού με Γιατρό",
+                title: "1/6 - Ραντεβού με Γιατρό",
                 botName: "👩‍⚕️ Γραμματεία Ιατρείου",
                 messages: [
                     "Γεια σας, επικοινωνούμε από τη γραμματεία του ιατρείου του κυρίου Παπαδόπουλου. Σας καλούμε για να προγραμματίσουμε τον ετήσιο προληπτικό σας έλεγχο, ο οποίος έχει καθυστερήσει. Πώς μπορώ να σας εξυπηρετήσω σήμερα;",
@@ -1368,7 +1373,7 @@
                 ]
             },
             easy2: {
-                title: "2/6 - Εύκολο: Ενοικίαση Σπιτιού",
+                title: "2/6 - Ενοικίαση Σπιτιού",
                 botName: "🏠 Ιδιοκτήτης",
                 messages: [
                     "Γεια σας, έλαβα το μήνυμα που μου αφήσατε σχετικά με την αγγελία για το διαμέρισμα στο κέντρο της πόλης. Δεδομένου ότι υπάρχει αρκετό ενδιαφέρον, θα ήθελα να μάθω αν ενδιαφέρεστε ακόμη ενεργά για τη μίσθωσή του.",
@@ -1378,7 +1383,7 @@
                 ]
             },
             hard1: {
-                title: "3/6 - Δύσκολο: Κβαντική Μηχανική",
+                title: "3/6 - Κβαντική Μηχανική",
                 botName: "🔬 Επιβλέπων Διδάκτωρ",
                 messages: [
                     "Αξιότιμε/η, κατόπιν ενδελεχούς επισκόπησης του αρχικού προσχεδίου της διπλωματικής σας εργασίας, διαπιστώνω μετά λύπης πως η θεωρητική θεμελίωση αναφορικά με το φαινόμενο της κβαντικής διεμπλοκής (quantum entanglement) παρουσιάζει θεμελιώδη εννοιολογικά και μεθοδολογικά χάσματα.",
@@ -1388,7 +1393,7 @@
                 ]
             },
             hard2: {
-                title: "4/6 - Δύσκολο: Ομαδική Εργασία (Αρχικό Σενάριο)",
+                title: "4/6 - Ομαδική Εργασία (Αρχικό Σενάριο)",
                 botName: "Πανεπιστήμιο",
                 messages: [
                     { sender: "👨‍🏫 Καθηγητής", color: "#8E44AD", text: "Αξιότιμα μέλη της φοιτητικής ομάδας, επικοινωνώ μαζί σας προκειμένου να καταστήσω σαφές πως καθίσταται απολύτως επιτακτική η άμεση ενεργοποίηση των διεπιστημονικών παραδιορθωτικών μηχανισμών και η ενδελεχής αναθεώρηση της υπάρχουσας βιβλιογραφικής ανασκόπησης. Η υπερβολική καθυστέρηση στην προσκόμιση των προκαταρκτικών παραδοτέων θα επιφέρει τον αποκλεισμό του project." },
@@ -1399,7 +1404,7 @@
                 ]
             },
             med1: {
-                title: "5/6 - Μέτριο: Συνέντευξη για Δουλειά",
+                title: "5/6 - Συνέντευξη για Δουλειά",
                 botName: "👔 HR Manager",
                 messages: [
                     "Καλησπέρα σας. Επικοινωνώ εκ μέρους του τμήματος Ανθρώπινου Δυναμικού της εταιρείας TechSolutions. Λάβαμε και αξιολογήσαμε θετικά το βιογραφικό σας σημείωμα για τη θέση του Senior Web Developer και θα επιθυμούσαμε να προχωρήσουμε στο επόμενο στάδιο αξιολόγησης.",
@@ -1409,7 +1414,7 @@
                 ]
             },
             med2: {
-                title: "6/6 - Μέτριο: Πρόβλημα Internet",
+                title: "6/6 - Πρόβλημα Internet",
                 botName: "🛠️ Τεχνική Υποστήριξη",
                 messages: [
                     "Καλησπέρα σας, καλέσατε το τμήμα τεχνικής υποστήριξης βλαβών δικτύου. Από τον έλεγχο στα συστήματά μας φαίνεται πως αντιμετωπίζετε σοβαρά προβλήματα συνδεσιμότητας. Για να προχωρήσουμε σε απομακρυσμένο διαγνωστικό έλεγχο, παρακαλώ γράψτε μου τον ακριβή αριθμό του σταθερού σας τηλεφώνου.",
@@ -1428,7 +1433,6 @@
             document.getElementById('panel-accessibility').classList.remove('demo-highlight');
             document.getElementById('draft-tools').classList.remove('demo-highlight');
             
-            // Ξεκινάμε από το index 0 (Δύο εύκολα, Δύο δύσκολα, Δύο μέτρια)
             currentScenarioIndex = 0;
             startSpecificScenario(scenarioOrder[currentScenarioIndex]);
         }
@@ -1436,7 +1440,6 @@
         function startSpecificScenario(scenarioKey) {
             chosenScenarioId = scenarioKey;
             
-            // Μηδενίζουμε τα στατιστικά για το νέο σενάριο
             experimentStats = { theme: 0, font: 0, ruler: 0, simplify: 0, bullets: 0, bimodal: 0, spellcheck: 0, formal: 0, friendly: 0, mic: 0, highlight: 0 };
             
             isTestMode = true; 
@@ -1467,7 +1470,6 @@
             
             if (testStep < currentScenario.messages.length) {
                 
-                // Υποστηρίζει και απλό κείμενο, και αντικείμενο με συγκεκριμένο αποστολέα (για το παλιό σενάριο)
                 const currentMsg = currentScenario.messages[testStep];
                 const textToDisplay = typeof currentMsg === 'string' ? currentMsg : currentMsg.text;
                 const senderToDisplay = typeof currentMsg === 'string' ? currentScenario.botName : currentMsg.sender;
@@ -1476,17 +1478,54 @@
                 displayMessage(senderToDisplay, textToDisplay, colorToDisplay);
                 testStep++; 
                 
-                // Αν μόλις εμφανίστηκε το τελευταίο (καταληκτικό) μήνυμα
                 if (testStep === currentScenario.messages.length) {
                     input.disabled = true;
                     document.getElementById('sendBtn').disabled = true;
                     
-                    // Αποθήκευση των στατιστικών αυτού του σεναρίου
                     allScenariosStats[chosenScenarioId] = { ...experimentStats };
                     
-                    setTimeout(showNextScenarioButton, 1500);
+                    setTimeout(showScenarioDifficultyPrompt, 1500);
                 }
             }
+        }
+
+        function showScenarioDifficultyPrompt() {
+            const btnDiv = document.createElement('div');
+            btnDiv.className = 'message';
+            btnDiv.style.backgroundColor = '#F4F6F6';
+            btnDiv.style.border = '2px solid #BDC3C7';
+            btnDiv.style.padding = '15px';
+            btnDiv.style.textAlign = 'center';
+            btnDiv.style.marginTop = '10px';
+            
+            btnDiv.innerHTML = `
+                <h3 style="margin-top:0; color:#2C3E50; font-size:16px;">📊 Αξιολόγηση Σεναρίου</h3>
+                <p style="font-weight:bold; font-size:14px; margin-bottom:15px; color:#34495E;">Πόσο δύσκολο σας φάνηκε το σενάριο που μόλις ολοκληρώσατε;</p>
+                <div style="display:flex; justify-content:center; gap: 8px; flex-wrap: wrap;">
+                    <button onclick="saveScenarioDifficulty(1, this)" style="padding:10px 15px; background:#2ECC71; color:white; border:none; border-radius:6px; cursor:pointer; font-weight:bold; font-size:14px;">1 (Πολύ Εύκολο)</button>
+                    <button onclick="saveScenarioDifficulty(2, this)" style="padding:10px 15px; background:#27AE60; color:white; border:none; border-radius:6px; cursor:pointer; font-weight:bold; font-size:14px;">2</button>
+                    <button onclick="saveScenarioDifficulty(3, this)" style="padding:10px 15px; background:#F1C40F; color:#333; border:none; border-radius:6px; cursor:pointer; font-weight:bold; font-size:14px;">3 (Μέτριο)</button>
+                    <button onclick="saveScenarioDifficulty(4, this)" style="padding:10px 15px; background:#E67E22; color:white; border:none; border-radius:6px; cursor:pointer; font-weight:bold; font-size:14px;">4</button>
+                    <button onclick="saveScenarioDifficulty(5, this)" style="padding:10px 15px; background:#E74C3C; color:white; border:none; border-radius:6px; cursor:pointer; font-weight:bold; font-size:14px;">5 (Πολύ Δύσκολο)</button>
+                </div>
+            `;
+            messagesDiv.appendChild(btnDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        function saveScenarioDifficulty(score, btnElement) {
+            scenarioDifficulties[chosenScenarioId] = score; 
+            
+            const buttons = btnElement.parentElement.querySelectorAll('button');
+            buttons.forEach(b => {
+                b.disabled = true;
+                b.style.opacity = '0.5';
+            });
+            btnElement.style.opacity = '1';
+            btnElement.style.border = '2px solid black';
+            btnElement.style.transform = 'scale(1.05)';
+            
+            setTimeout(showNextScenarioButton, 1000);
         }
 
         function showNextScenarioButton() {
@@ -1499,10 +1538,8 @@
             currentScenarioIndex++;
             
             if (currentScenarioIndex < scenarioOrder.length) {
-                // Υπάρχει επόμενο σενάριο
                 btnDiv.innerHTML = `<button onclick="startSpecificScenario('${scenarioOrder[currentScenarioIndex]}')" style="background-color: #27AE60; color: white; font-size: 1.1rem; font-weight: bold; padding: 15px 25px; border: none; border-radius: 12px; cursor: pointer; box-shadow: 0 4px 10px rgba(39, 174, 96, 0.4); width: 100%; margin-top: 5px; transition: transform 0.2s;">➡️ Προχώρησε στο Επόμενο Σενάριο</button>`;
             } else {
-                // Τελείωσαν όλα τα σενάρια -> Ερωτηματολόγιο
                 btnDiv.innerHTML = `<button onclick="startSurvey()" style="background-color: #8A2BE2; color: white; font-size: 1.1rem; font-weight: bold; padding: 15px 25px; border: none; border-radius: 12px; cursor: pointer; box-shadow: 0 4px 10px rgba(138, 43, 226, 0.4); width: 100%; margin-top: 5px; transition: transform 0.2s;">📋 Έναρξη Ερωτηματολογίου Αξιολόγησης</button>`;
             }
             
@@ -1517,7 +1554,7 @@
             { id: "q2_ruler", section: "Ενότητα 1: Οπτική Προσβασιμότητα", text: "Ο ψηφιακός χάρακας με βοήθησε να μην χάνω τη σειρά μου στο κείμενο." },
             { id: "q3_stress", section: "Ενότητα 2: Διαχείριση Πληροφορίας & AI", text: "Όταν ο συνομιλητής έστειλε τα μεγάλα κείμενα (π.χ. στα δύσκολα σενάρια), ένιωσα άγχος (Information Overload)." },
             { id: "q4_bullets", section: "Ενότητα 2: Διαχείριση Πληροφορίας & AI", text: "Η μετατροπή του κειμένου σε Bullet points με βοήθησε να καταλάβω αμέσως τι έπρεπε να κάνω." },
-            { id: "q5_bimodal", section: "Ενότητα 2: Διαχείριση Πληροφορίας & AI", text: "Η Bimodal Ανάγνωση (ήχος + υπογράμμιση) έκανε το κείμενο πιο κατανοητό από ό,τι αν το διάβαζα μόνος μου." },
+            { id: "q5_bimodal", section: "Ενότητα 2: Διαχείριση Πληροφορίας & AI", text: "Η Ανάγνωση Κειμένου (ήχος + υπογράμμιση) έκανε το κείμενο πιο κατανοητό από ό,τι αν το διάβαζα μόνος μου." },
             { id: "q6_mic", section: "Ενότητα 3: Παραγωγή Γραπτού Λόγου", text: "Η φωνητική πληκτρολόγηση (μικρόφωνο) μείωσε το άγχος μου για την ορθογραφία." },
             { id: "q7_formal", section: "Ενότητα 3: Παραγωγή Γραπτού Λόγου", text: "Η επιλογή αλλαγής ύφους (πχ Επίσημο) μέσω AI μου έδωσε σιγουριά για να επικοινωνήσω σωστά." }
         ];
@@ -1585,7 +1622,8 @@
                 age: guestAge || "Ν/Α", 
                 education: guestEducation || "Ν/Α",
                 ...surveyAnswers, 
-                stats: allScenariosStats 
+                stats: allScenariosStats,
+                scenarioDifficulties: scenarioDifficulties 
             };
             
             try {

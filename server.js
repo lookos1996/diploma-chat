@@ -75,6 +75,14 @@ const testResultSchema = new mongoose.Schema({
     q6_mic: Number, 
     q7_formal: Number,
     
+    // Βαθμολογία Δυσκολίας (1-5) ανά σενάριο (ΝΕΟ)
+    diff_easy1: Number,
+    diff_easy2: Number,
+    diff_hard1: Number,
+    diff_hard2: Number,
+    diff_med1: Number,
+    diff_med2: Number,
+    
     // Αποθήκευση στατιστικών (πόσες φορές πατήθηκε τι) ξεχωριστά για ΚΑΘΕ σενάριο!
     stats_easy1: statsSchema,
     stats_easy2: statsSchema,
@@ -145,7 +153,7 @@ app.post('/api/guest-login', async (req, res) => {
 // Αποθήκευση Δεδομένων Πειράματος & Ερωτηματολογίου
 app.post('/api/submit-test', async (req, res) => {
     try {
-        const { username, gender, age, education, q1_visual, q2_ruler, q3_stress, q4_bullets, q5_bimodal, q6_mic, q7_formal, stats } = req.body;
+        const { username, gender, age, education, q1_visual, q2_ruler, q3_stress, q4_bullets, q5_bimodal, q6_mic, q7_formal, scenarioDifficulties, stats } = req.body;
         
         const getStats = (scenario) => stats && stats[scenario] ? stats[scenario] : {};
 
@@ -161,6 +169,14 @@ app.post('/api/submit-test', async (req, res) => {
             q5_bimodal, 
             q6_mic, 
             q7_formal,
+            
+            // Αποθήκευση της δυσκολίας που επέλεξε ο χρήστης για το κάθε σενάριο
+            diff_easy1: scenarioDifficulties?.easy1,
+            diff_easy2: scenarioDifficulties?.easy2,
+            diff_hard1: scenarioDifficulties?.hard1,
+            diff_hard2: scenarioDifficulties?.hard2,
+            diff_med1:  scenarioDifficulties?.med1,
+            diff_med2:  scenarioDifficulties?.med2,
             
             stats_easy1: getStats('easy1'),
             stats_easy2: getStats('easy2'),
@@ -185,10 +201,11 @@ app.get('/api/export-results', async (req, res) => {
         const tools = ['simplify', 'bullets', 'font', 'theme', 'bimodal', 'ruler', 'friendly', 'spellcheck', 'formal', 'mic', 'highlight'];
         const scenarios = ['easy1', 'easy2', 'hard1', 'hard2', 'med1', 'med2'];
         
-        let csvContent = 'Ημερομηνία,Όνομα Χρήστη,Φύλο,Ηλικία,Επίπεδο Σπουδών,Q1-Χρώματα/Γραμματοσειρά,Q2-Χάρακας,Q3-Άγχος/Overload,Q4-Bullets,Q5-Bimodal Ήχος,Q6-Μικρόφωνο/Άγχος,Q7-Επίσημο Ύφος/Σιγουριά';
+        let csvContent = 'Ημερομηνία,Όνομα Χρήστη,Φύλο,Ηλικία,Επίπεδο Σπουδών,Q1-Χρώματα/Γραμματοσειρά,Q2-Χάρακας,Q3-Άγχος/Overload,Q4-Bullets,Q5-Ανάγνωση Κειμένου,Q6-Μικρόφωνο/Άγχος,Q7-Επίσημο Ύφος/Σιγουριά';
         
-        // Δημιουργία των Headers (Επικεφαλίδων) για τα 11 εργαλεία στα 6 σενάρια
+        // Δημιουργία των Headers (Επικεφαλίδων) προσθέτοντας τη Δυσκολία του κάθε σεναρίου
         scenarios.forEach(scen => {
+            csvContent += `,${scen}_Difficulty`;
             tools.forEach(tool => {
                 csvContent += `,${scen}_${tool}`;
             });
@@ -214,6 +231,9 @@ app.get('/api/export-results', async (req, res) => {
             ].map(val => `"${val !== undefined && val !== null ? val : ''}"`).join(",");
             
             scenarios.forEach(scen => {
+                // Προσθήκη της βαθμολογίας δυσκολίας
+                row += `,"${r[`diff_${scen}`] || ''}"`;
+                
                 const scenStats = r[`stats_${scen}`] || {};
                 tools.forEach(tool => {
                     row += `,"${scenStats[tool] || 0}"`;
@@ -310,7 +330,7 @@ io.on('connection', (socket) => {
             const prompt = `Λειτουργείς ως επιεικής δάσκαλος. Έλεγξε το παρακάτω κείμενο ΜΟΝΟ για ξεκάθαρα ορθογραφικά ή τονικά λάθη. Αγνόησε σημεία στίξης. Αν δεν έχει λάθη: ΣΩΣΤΟ Αν έχει χοντρά λάθη: ΛΑΘΟΣ Κείμενο: "${text}"`;
             const completion = await groq.chat.completions.create({ 
                 messages: [{ role: "user", content: prompt }], 
-                model: "llama-3.3-70b-versatile", 
+                    model: "openai/gpt-oss-120b", 
                 temperature: 0.0 
             });
             if (completion.choices[0].message.content.trim().toUpperCase().includes("ΣΩΣΤΟ")) {
@@ -326,8 +346,8 @@ io.on('connection', (socket) => {
         }
     });
 
- // ==========================================
-    // LLM VALIDATION ΓΙΑ ΤΑ ΜΗΝΥΜΑΤΑ ΤΟΥ ΧΡΗΣΤΗ (ΙΣΟΡΡΟΠΗΜΕΝΟΣ ΕΛΕΓΧΟΣ)
+    // ==========================================
+    // LLM VALIDATION ΓΙΑ ΤΑ ΜΗΝΥΜΑΤΑ ΤΟΥ ΧΡΗΣΤΗ
     // ==========================================
     socket.on('validate_experiment_reply', async (data) => {
         try {
@@ -352,18 +372,16 @@ io.on('connection', (socket) => {
 
             const completion = await groq.chat.completions.create({ 
                 messages: [{ role: "user", content: prompt }], 
-                model: "llama-3.3-70b-versatile", 
+                    model: "openai/gpt-oss-120b", 
                 temperature: 0.1 
             });
             
             const answer = completion.choices[0].message.content.trim().toUpperCase();
             
-            // Επιστρέφουμε αποτέλεσμα
             socket.emit('validation_result', { valid: answer.includes("PASS") });
             
         } catch (error) { 
             console.error("Σφάλμα αξιολόγησης AI:", error); 
-            // Σε περίπτωση σφάλματος του API, περνάμε την απάντηση για να μη διακοπεί το πείραμα
             socket.emit('validation_result', { valid: true });
         }
     });
@@ -386,7 +404,7 @@ io.on('connection', (socket) => {
             
             const completion = await groq.chat.completions.create({ 
                 messages: [{ role: "user", content: prompt }], 
-                model: "llama-3.3-70b-versatile", 
+                    model: "openai/gpt-oss-120b", 
                 temperature: 0.7 
             });
             
@@ -405,7 +423,7 @@ io.on('connection', (socket) => {
             
             const completion = await groq.chat.completions.create({ 
                 messages: [{ role: "user", content: prompt }], 
-                model: "llama-3.3-70b-versatile" 
+                    model: "openai/gpt-oss-120b", 
             });
             
             socket.emit('ai_response', { 
@@ -423,18 +441,19 @@ io.on('connection', (socket) => {
             
             const completion = await groq.chat.completions.create({ 
                 messages: [{ role: "user", content: prompt }], 
-                model: "llama-3.3-70b-versatile" 
+                    model: "openai/gpt-oss-120b", 
             });
             
             socket.emit('ai_response', { 
                 text: completion.choices[0].message.content, 
-                type: "Κύρια Σημεία (Bullets)" 
+                type: "Bullet point"
             });
         } catch (error) { 
             console.error(error); 
         }
     });
 });
+
 
 // Εκκίνηση Διακομιστή
 server.listen(3000, () => {
