@@ -75,7 +75,7 @@ const testResultSchema = new mongoose.Schema({
     q6_mic: Number, 
     q7_formal: Number,
     
-    // Βαθμολογία Δυσκολίας (1-5) ανά σενάριο (ΝΕΟ)
+    // Βαθμολογία Δυσκολίας (1-5) ανά σενάριο
     diff_easy1: Number,
     diff_easy2: Number,
     diff_hard1: Number,
@@ -203,7 +203,7 @@ app.get('/api/export-results', async (req, res) => {
         
         let csvContent = 'Ημερομηνία,Όνομα Χρήστη,Φύλο,Ηλικία,Επίπεδο Σπουδών,Q1-Χρώματα/Γραμματοσειρά,Q2-Χάρακας,Q3-Άγχος/Overload,Q4-Bullets,Q5-Ανάγνωση Κειμένου,Q6-Μικρόφωνο/Άγχος,Q7-Επίσημο Ύφος/Σιγουριά';
         
-        // Δημιουργία των Headers (Επικεφαλίδων) προσθέτοντας τη Δυσκολία του κάθε σεναρίου
+        // Δημιουργία των Headers (Επικεφαλίδων)
         scenarios.forEach(scen => {
             csvContent += `,${scen}_Difficulty`;
             tools.forEach(tool => {
@@ -231,9 +231,7 @@ app.get('/api/export-results', async (req, res) => {
             ].map(val => `"${val !== undefined && val !== null ? val : ''}"`).join(",");
             
             scenarios.forEach(scen => {
-                // Προσθήκη της βαθμολογίας δυσκολίας
                 row += `,"${r[`diff_${scen}`] || ''}"`;
-                
                 const scenStats = r[`stats_${scen}`] || {};
                 tools.forEach(tool => {
                     row += `,"${scenStats[tool] || 0}"`;
@@ -255,6 +253,11 @@ app.get('/api/export-results', async (req, res) => {
 // Εξυπηρέτηση του index.html
 app.get('/', (req, res) => { 
     res.sendFile(__dirname + '/index.html'); 
+});
+
+// Εξυπηρέτηση του αρχείου βίντεο
+app.get('/tutorial.mp4', (req, res) => { 
+    res.sendFile(__dirname + '/tutorial.mp4'); 
 });
 
 // ==========================================
@@ -330,7 +333,7 @@ io.on('connection', (socket) => {
             const prompt = `Λειτουργείς ως επιεικής δάσκαλος. Έλεγξε το παρακάτω κείμενο ΜΟΝΟ για ξεκάθαρα ορθογραφικά ή τονικά λάθη. Αγνόησε σημεία στίξης. Αν δεν έχει λάθη: ΣΩΣΤΟ Αν έχει χοντρά λάθη: ΛΑΘΟΣ Κείμενο: "${text}"`;
             const completion = await groq.chat.completions.create({ 
                 messages: [{ role: "user", content: prompt }], 
-                    model: "openai/gpt-oss-120b", 
+           model: "openai/gpt-oss-120b", 
                 temperature: 0.0 
             });
             if (completion.choices[0].message.content.trim().toUpperCase().includes("ΣΩΣΤΟ")) {
@@ -372,7 +375,7 @@ io.on('connection', (socket) => {
 
             const completion = await groq.chat.completions.create({ 
                 messages: [{ role: "user", content: prompt }], 
-                    model: "openai/gpt-oss-120b", 
+           model: "openai/gpt-oss-120b", 
                 temperature: 0.1 
             });
             
@@ -404,7 +407,7 @@ io.on('connection', (socket) => {
             
             const completion = await groq.chat.completions.create({ 
                 messages: [{ role: "user", content: prompt }], 
-                    model: "openai/gpt-oss-120b", 
+           model: "openai/gpt-oss-120b", 
                 temperature: 0.7 
             });
             
@@ -423,7 +426,7 @@ io.on('connection', (socket) => {
             
             const completion = await groq.chat.completions.create({ 
                 messages: [{ role: "user", content: prompt }], 
-                    model: "openai/gpt-oss-120b", 
+            model: "openai/gpt-oss-120b", 
             });
             
             socket.emit('ai_response', { 
@@ -441,7 +444,7 @@ io.on('connection', (socket) => {
             
             const completion = await groq.chat.completions.create({ 
                 messages: [{ role: "user", content: prompt }], 
-                    model: "openai/gpt-oss-120b", 
+           model: "openai/gpt-oss-120b", 
             });
             
             socket.emit('ai_response', { 
@@ -453,7 +456,6 @@ io.on('connection', (socket) => {
         }
     });
 });
-
 
 // Εκκίνηση Διακομιστή
 server.listen(3000, () => {

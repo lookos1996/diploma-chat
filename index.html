@@ -500,25 +500,32 @@
 
     <div id="reading-ruler"></div> 
 
-    <!-- Μεγάλο Κουμπί Έναρξης Πειράματος -->
-    <button id="ready-for-experiment-btn" onclick="startSequentialExperiment()">🚀 Έτοιμος για το πείραμα!</button>
-
-    <!-- Modal Οδηγού (Tutorial) -->
-    <div id="tutorial-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); z-index: 10000; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;">
+    <!-- Modal Αρχικής Επιλογής Βίντεο -->
+    <div id="video-intro-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); z-index: 10000; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;">
         <div style="background: white; padding: 30px; border-radius: 12px; max-width: 550px; width: 100%; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.2); font-family: 'Segoe UI', Tahoma, sans-serif;">
-            <h2 id="tut-title" style="color: #8E44AD; margin-top: 0; font-size: 24px;">Οδηγός Προσβασιμότητας</h2>
-            <div id="tut-icon" style="font-size: 40px; margin: 15px 0;">👋</div>
-            <p id="tut-text" style="font-size: 16px; color: #333; min-height: 70px; line-height: 1.6;"></p>
-            <div id="tut-img-container" style="margin: 15px 0; display: none;">
-                <img id="tut-img" src="" alt="Εικόνα Εργαλείου" style="max-width: 100%; max-height: 180px; border-radius: 8px; border: 1px solid #ddd;">
-            </div>
-            <div style="display: flex; justify-content: space-between; margin-top: 25px;">
-                <button id="tut-prev" onclick="tutPrev()" style="background: #BDC3C7; color: #333; border:none; padding:10px 15px; border-radius:6px; cursor:pointer; font-weight:bold;">⬅️ Πίσω</button>
-                <div style="flex-grow: 1;"></div>
-                <button id="tut-next" onclick="tutNext()" style="background: #4A90E2; color:white; border:none; padding:10px 15px; border-radius:6px; cursor:pointer; font-weight:bold;">Επόμενο ➡️</button>
+            <h2 style="color: #8E44AD; margin-top: 0; font-size: 24px;">🎥 Οδηγός Προσβασιμότητας</h2>
+            <p style="font-size: 16px; color: #333; line-height: 1.6; margin-bottom: 25px;">
+                Πριν ξεκινήσουμε, σας ετοιμάσαμε ένα σύντομο βίντεο που δείχνει πώς να χρησιμοποιείτε τα εργαλεία (Απλοποίηση, Χρώματα, Ανάγνωση Κειμένου κ.ά.). Θα σας βοηθήσει πολύ στο πείραμα!
+            </p>
+            <div style="display: flex; flex-direction: column; gap: 15px;">
+                <button onclick="playVideo()" style="background-color: #27AE60; color: white; border: none; padding: 15px; font-size: 18px; font-weight: bold; border-radius: 8px; cursor: pointer;">▶️ Παρακολούθηση Βίντεο</button>
+                <button onclick="skipToSandbox()" style="background-color: transparent; color: #7F8C8D; border: 2px solid #BDC3C7; padding: 12px; font-size: 15px; font-weight: bold; border-radius: 8px; cursor: pointer;">⏭️ Παράλειψη & Πρακτική (Sandbox)</button>
             </div>
         </div>
     </div>
+
+    <!-- Το Modal του ίδιου του Video Player -->
+    <div id="video-player-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.95); z-index: 10001; justify-content: center; align-items: center; flex-direction: column; font-family: 'Segoe UI', Tahoma, sans-serif;">
+        <h3 style="color: white; margin-bottom: 15px;">Εκπαιδευτικό Βίντεο</h3>
+        <video id="tutorialVideoElement" controls style="max-width: 90%; max-height: 70vh; border-radius: 8px; border: 3px solid #8E44AD;">
+            <source src="/tutorial.mp4" type="video/mp4">
+            Το πρόγραμμα περιήγησής σας δεν υποστηρίζει βίντεο.
+        </video>
+        <button onclick="closeVideoAndStartSandbox()" style="margin-top: 20px; background-color: #3498DB; color: white; border: none; padding: 12px 25px; font-size: 16px; font-weight: bold; border-radius: 8px; cursor: pointer;">✅ Συνέχεια στο Sandbox</button>
+    </div>
+
+    <!-- Μεγάλο Κουμπί Έναρξης Πειράματος -->
+    <button id="ready-for-experiment-btn" onclick="startSequentialExperiment()">🚀 Έτοιμος για το πείραμα!</button>
 
     <!-- Modal Ερωτηματολογίου (Wizard) -->
     <div id="survey-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); z-index: 10000; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;">
@@ -909,13 +916,34 @@
                     document.getElementById('users-header').style.display = 'none'; 
                     document.getElementById('contacts-list').style.display = 'none'; 
                     
-                    startTutorial();
+                    // Εμφάνιση του νέου παραθύρου για το Video Tutorial
+                    document.getElementById('video-intro-modal').style.display = 'flex';
                 } else {
                     alert("❌ " + data.message);
                 }
             } catch (err) { 
                 alert("Πρόβλημα σύνδεσης!"); 
             }
+        }
+
+        // Λειτουργίες Video Player
+        function playVideo() {
+            document.getElementById('video-intro-modal').style.display = 'none';
+            document.getElementById('video-player-modal').style.display = 'flex';
+            document.getElementById('tutorialVideoElement').play();
+        }
+
+        function skipToSandbox() {
+            document.getElementById('video-intro-modal').style.display = 'none';
+            startSandboxMode();
+        }
+
+        function closeVideoAndStartSandbox() {
+            const vid = document.getElementById('tutorialVideoElement');
+            vid.pause();
+            vid.currentTime = 0; // Επαναφορά βίντεο στην αρχή
+            document.getElementById('video-player-modal').style.display = 'none';
+            startSandboxMode(); 
         }
 
         function logout() { 
@@ -1157,13 +1185,18 @@
         socket.on('ai_response', (data) => {
             if (window.currentActiveButton) {
                 const msgDiv = window.currentActiveButton.closest('.message'); 
-                let formattedText = data.text;
                 
-                [...data.text.matchAll(/\*\s([^\n]+)/g)].forEach(match => {
-                    formattedText = formattedText.replace(new RegExp(`(${match[1].trim()})`, 'gi'), `<mark class="highlight" onclick="readSingleWord('$1')">$1</mark>`);
+                // Διόρθωση: Αφαίρεση έντονης γραφής (**)
+                let formattedText = data.text.replace(/\*\*/g, ''); 
+                
+                // Διόρθωση: Καθαρότερη εύρεση για τα bullet points
+                [...formattedText.matchAll(/(?:^|\n)\s*[*-]\s([^\n]+)/g)].forEach(match => {
+                    const keyword = match[1].trim();
+                    if (keyword.length > 2) {
+                        const safeKeyword = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                        formattedText = formattedText.replace(new RegExp(`(${safeKeyword})`, 'gi'), `<mark class="highlight" onclick="readSingleWord('$1')">$1</mark>`);
+                    }
                 });
-                
-                formattedText = formattedText.replace(/\*\*/g, ''); 
                 
                 const aiResponseDiv = document.createElement('div'); 
                 aiResponseDiv.className = 'ai-response';
@@ -1272,59 +1305,6 @@
             } else {
                 recognition.start();
             }
-        }
-
-        // TUTORIAL 
-        const tutorialSteps = [
-            { title: "Καλώς ήρθατε στο Πείραμα!", icon: "👋", text: "Σας ευχαριστούμε για τη συμμετοχή! Πριν ξεκινήσετε, ας δούμε γρήγορα τα έξυπνα εργαλεία προσβασιμότητας." },
-            { title: "🎨 Χρώματα & Γραμματοσειρά", icon: "🅰️", text: "Στο μενού αριστερά, μπορείτε να αλλάξετε το χρώμα του φόντου και να ενεργοποιήσετε τη γραμματοσειρά OpenDyslexic." },
-            { title: "📏 Ψηφιακός Χάρακας", icon: "📐", text: "Πατώντας 'Χάρακας Ανάγνωσης', δημιουργείται οριζόντια μπάρα που ακολουθεί το ποντίκι σας." },
-            { title: "✨ Απλοποίηση & Bullet points", icon: "📝", text: "Κάτω από κάθε μήνυμα, υπάρχουν AI εργαλεία 'Απλοποίηση' ή 'Bullet point' για κατανοητές περιλήψεις." },
-            { title: "🔊 Ανάγνωση Κειμένου", icon: "🎧", text: "Το κουμπί 'Ανάγνωση Κειμένου' διαβάζει δυνατά το κείμενο με ταυτόχρονη φωτεινή υπογράμμιση." },
-            { title: "🎤 Υπαγόρευση & Βοηθός", icon: "✍️", text: "Πατήστε το μικρόφωνο 🎤 για ομιλία και τα εργαλεία 'Ορθογραφία', 'Επίσημο', 'Φιλικό' για διόρθωση." },
-            { title: "Έτοιμοι για Εξάσκηση!", icon: "🚀", text: "Πατώντας 'Τέλος Οδηγού', θα μεταβείτε στο Sandbox για να δοκιμάσετε υποχρεωτικά τα εργαλεία!" }
-        ];
-
-        let currentTutStep = 0;
-        
-        function startTutorial() { 
-            document.getElementById('tutorial-modal').style.display = 'flex'; 
-            currentTutStep = 0; 
-            updateTutorial(); 
-        }
-        
-        function updateTutorial() {
-            document.getElementById('tut-title').innerText = tutorialSteps[currentTutStep].title; 
-            document.getElementById('tut-icon').innerText = tutorialSteps[currentTutStep].icon; 
-            document.getElementById('tut-text').innerText = tutorialSteps[currentTutStep].text;
-            
-            document.getElementById('tut-prev').style.visibility = currentTutStep === 0 ? 'hidden' : 'visible';
-            
-            const nextBtn = document.getElementById('tut-next');
-            if (currentTutStep === tutorialSteps.length - 1) { 
-                nextBtn.innerText = "Δοκιμή Εργαλείων (Sandbox) 🛠️"; 
-                nextBtn.style.background = "#27AE60"; 
-            } else { 
-                nextBtn.innerText = "Επόμενο ➡️"; 
-                nextBtn.style.background = "#4A90E2"; 
-            }
-        }
-        
-        function tutNext() { 
-            if (currentTutStep === tutorialSteps.length - 1) { 
-                document.getElementById('tutorial-modal').style.display = 'none'; 
-                startSandboxMode(); 
-            } else { 
-                currentTutStep++; 
-                updateTutorial(); 
-            } 
-        }
-        
-        function tutPrev() { 
-            if (currentTutStep > 0) { 
-                currentTutStep--; 
-                updateTutorial(); 
-            } 
         }
 
         function startSandboxMode() {
