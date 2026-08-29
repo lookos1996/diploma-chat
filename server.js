@@ -59,37 +59,31 @@ const statsSchema = {
     highlight: { type: Number, default: 0 }
 };
 
-// Schema για το τελικό Ερωτηματολόγιο και τα δεδομένα του Πειράματος
+/// Schema για το τελικό Ερωτηματολόγιο και τα δεδομένα του Πειράματος
 const testResultSchema = new mongoose.Schema({
     username: String,
     gender: { type: String, default: "Ν/Α" },
     age: { type: String, default: "Ν/Α" },
     education: { type: String, default: "Ν/Α" },
-    
-    // Απαντήσεις από το ερωτηματολόγιο (Κλίμακα 1-5)
-    q1_visual: Number, 
-    q2_ruler: Number, 
-    q3_stress: Number, 
-    q4_bullets: Number, 
-    q5_bimodal: Number, 
-    q6_mic: Number, 
-    q7_formal: Number,
+    learning_difficulties: { type: String, default: "Ν/Α" }, // <--- ΝΕΟ ΠΕΔΙΟ
+    // ΝΕΑ ΠΕΔΙΑ: Αξιολόγηση Εργαλείων (0-10)
+    tool_ratings: { type: Object, default: {} },
+
+    // Απαντήσεις από το ερωτηματολόγιο (Overload & SUS) - Κλίμακα 1-5
+    q_overload_1: Number,
+    q_overload_2: Number,
+    q_overload_3: Number,
+    sus_1: Number, sus_2: Number, sus_3: Number, sus_4: Number, sus_5: Number,
+    sus_6: Number, sus_7: Number, sus_8: Number, sus_9: Number, sus_10: Number,
     
     // Βαθμολογία Δυσκολίας (1-5) ανά σενάριο
-    diff_easy1: Number,
-    diff_easy2: Number,
-    diff_hard1: Number,
-    diff_hard2: Number,
-    diff_med1: Number,
-    diff_med2: Number,
+    diff_easy1: Number, diff_easy2: Number, diff_hard1: Number,
+    diff_hard2: Number, diff_med1: Number, diff_med2: Number,
     
-    // Αποθήκευση στατιστικών (πόσες φορές πατήθηκε τι) ξεχωριστά για ΚΑΘΕ σενάριο!
-    stats_easy1: statsSchema,
-    stats_easy2: statsSchema,
-    stats_hard1: statsSchema,
-    stats_hard2: statsSchema,
-    stats_med1: statsSchema,
-    stats_med2: statsSchema,
+    // Στατιστικά χρήσης
+    stats_easy1: statsSchema, stats_easy2: statsSchema,
+    stats_hard1: statsSchema, stats_hard2: statsSchema,
+    stats_med1: statsSchema, stats_med2: statsSchema,
     
     timestamp: { type: Date, default: Date.now }
 });
@@ -153,60 +147,61 @@ app.post('/api/guest-login', async (req, res) => {
 // Αποθήκευση Δεδομένων Πειράματος & Ερωτηματολογίου
 app.post('/api/submit-test', async (req, res) => {
     try {
-        const { username, gender, age, education, q1_visual, q2_ruler, q3_stress, q4_bullets, q5_bimodal, q6_mic, q7_formal, scenarioDifficulties, stats } = req.body;
+        // ΠΡΟΣΘΗΚΗ: learning_difficulties στο req.body
+        const { username, gender, age, education, learning_difficulties, tool_ratings, surveyAnswers, scenarioDifficulties, stats } = req.body;
         
         const getStats = (scenario) => stats && stats[scenario] ? stats[scenario] : {};
 
         const newResult = new TestResult({
             username: username || "Ανώνυμος", 
-            gender: gender || "Ν/Α", 
-            age: age || "Ν/Α", 
-            education: education || "Ν/Α",
-            q1_visual, 
-            q2_ruler, 
-            q3_stress, 
-            q4_bullets, 
-            q5_bimodal, 
-            q6_mic, 
-            q7_formal,
+            gender: gender || "Ν/Α", age: age || "Ν/Α", education: education || "Ν/Α",
+            learning_difficulties: learning_difficulties || "Ν/Α", // <--- ΝΕΟ ΠΕΔΙΟ
             
-            // Αποθήκευση της δυσκολίας που επέλεξε ο χρήστης για το κάθε σενάριο
-            diff_easy1: scenarioDifficulties?.easy1,
-            diff_easy2: scenarioDifficulties?.easy2,
-            diff_hard1: scenarioDifficulties?.hard1,
-            diff_hard2: scenarioDifficulties?.hard2,
-            diff_med1:  scenarioDifficulties?.med1,
-            diff_med2:  scenarioDifficulties?.med2,
+            tool_ratings: tool_ratings || {},
             
-            stats_easy1: getStats('easy1'),
-            stats_easy2: getStats('easy2'),
-            stats_hard1: getStats('hard1'),
-            stats_hard2: getStats('hard2'),
-            stats_med1:  getStats('med1'),
-            stats_med2:  getStats('med2'),
+            // Αποθήκευση δυναμικών απαντήσεων ερωτηματολογίου (Overload & SUS)
+            q_overload_1: surveyAnswers.q_overload_1,
+            q_overload_2: surveyAnswers.q_overload_2,
+            q_overload_3: surveyAnswers.q_overload_3,
+            sus_1: surveyAnswers.sus_1, sus_2: surveyAnswers.sus_2, sus_3: surveyAnswers.sus_3, 
+            sus_4: surveyAnswers.sus_4, sus_5: surveyAnswers.sus_5, sus_6: surveyAnswers.sus_6, 
+            sus_7: surveyAnswers.sus_7, sus_8: surveyAnswers.sus_8, sus_9: surveyAnswers.sus_9, 
+            sus_10: surveyAnswers.sus_10,
+            
+            diff_easy1: scenarioDifficulties?.easy1, diff_easy2: scenarioDifficulties?.easy2,
+            diff_hard1: scenarioDifficulties?.hard1, diff_hard2: scenarioDifficulties?.hard2,
+            diff_med1:  scenarioDifficulties?.med1,  diff_med2:  scenarioDifficulties?.med2,
+            
+            stats_easy1: getStats('easy1'), stats_easy2: getStats('easy2'),
+            stats_hard1: getStats('hard1'), stats_hard2: getStats('hard2'),
+            stats_med1:  getStats('med1'),  stats_med2:  getStats('med2'),
         });
 
         await newResult.save();
         res.status(200).json({ message: "Επιτυχής αποθήκευση!" });
     } catch (error) { 
-        console.error("Σφάλμα κατά την αποθήκευση:", error);
-        res.status(500).json({ message: "Σφάλμα κατά την αποθήκευση." }); 
+        console.error("Σφάλμα:", error);
+        res.status(500).json({ message: "Σφάλμα." }); 
     }
 });
 
+
 // Εξαγωγή σε μορφή CSV (Excel)
+
 app.get('/api/export-results', async (req, res) => {
     try {
         const results = await TestResult.find({});
-        const tools = ['simplify', 'bullets', 'font', 'theme', 'bimodal', 'ruler', 'friendly', 'spellcheck', 'formal', 'mic', 'highlight'];
+        const tools = ['simplify', 'bullets', 'bimodal', 'theme', 'font', 'ruler', 'highlight', 'mic', 'spellcheck', 'formal_friendly'];
+        const statTools = ['simplify', 'bullets', 'bimodal', 'theme', 'font', 'ruler', 'highlight', 'mic', 'spellcheck', 'formal', 'friendly'];
         const scenarios = ['easy1', 'easy2', 'hard1', 'hard2', 'med1', 'med2'];
         
-        let csvContent = 'Ημερομηνία,Όνομα Χρήστη,Φύλο,Ηλικία,Επίπεδο Σπουδών,Q1-Χρώματα/Γραμματοσειρά,Q2-Χάρακας,Q3-Άγχος/Overload,Q4-Bullets,Q5-Ανάγνωση Κειμένου,Q6-Μικρόφωνο/Άγχος,Q7-Επίσημο Ύφος/Σιγουριά';
+        // Νέα Headers για το Excel
+        let csvContent = 'Ημερομηνία,Όνομα Χρήστη,Φύλο,Ηλικία,Επίπεδο Σπουδών,Μαθησιακές Δυσκολίες,Overload_1,Overload_2,Overload_3,SUS_1,SUS_2,SUS_3,SUS_4,SUS_5,SUS_6,SUS_7,SUS_8,SUS_9,SUS_10,Βαθμός_Απλοποίηση,Βαθμός_Bullets,Βαθμός_Bimodal,Βαθμός_Theme,Βαθμός_Font,Βαθμός_Ruler,Βαθμός_Highlight,Βαθμός_Mic,Βαθμός_Spellcheck,Βαθμός_Style';
         
-        // Δημιουργία των Headers (Επικεφαλίδων)
+        // Δημιουργία των Headers για τα στατιστικά ανά σενάριο
         scenarios.forEach(scen => {
             csvContent += `,${scen}_Difficulty`;
-            tools.forEach(tool => {
+            statTools.forEach(tool => {
                 csvContent += `,${scen}_${tool}`;
             });
         });
@@ -214,6 +209,7 @@ app.get('/api/export-results', async (req, res) => {
         
         results.forEach(r => {
             const formattedDate = r.timestamp ? r.timestamp.toISOString() : "Ν/Α";
+            const tr = r.tool_ratings || {};
             
             let row = [
                 formattedDate, 
@@ -221,19 +217,17 @@ app.get('/api/export-results', async (req, res) => {
                 r.gender || "Ν/Α", 
                 r.age || "Ν/Α", 
                 r.education || "Ν/Α",
-                r.q1_visual, 
-                r.q2_ruler, 
-                r.q3_stress, 
-                r.q4_bullets, 
-                r.q5_bimodal, 
-                r.q6_mic, 
-                r.q7_formal
+                r.learning_difficulties || "Ν/Α", // <--- ΝΕΟ ΠΕΔΙΟ ΣΤΟ ΕΞΕΛ
+                r.q_overload_1, r.q_overload_2, r.q_overload_3,
+                r.sus_1, r.sus_2, r.sus_3, r.sus_4, r.sus_5, r.sus_6, r.sus_7, r.sus_8, r.sus_9, r.sus_10,
+                tr.simplify || "", tr.bullets || "", tr.bimodal || "", tr.theme || "", tr.font || "", 
+                tr.ruler || "", tr.highlight || "", tr.mic || "", tr.spellcheck || "", tr.formal_friendly || ""
             ].map(val => `"${val !== undefined && val !== null ? val : ''}"`).join(",");
             
             scenarios.forEach(scen => {
                 row += `,"${r[`diff_${scen}`] || ''}"`;
                 const scenStats = r[`stats_${scen}`] || {};
-                tools.forEach(tool => {
+                statTools.forEach(tool => {
                     row += `,"${scenStats[tool] || 0}"`;
                 });
             });
@@ -249,7 +243,6 @@ app.get('/api/export-results', async (req, res) => {
         res.status(500).send("Σφάλμα εξαγωγής."); 
     }
 });
-
 // Εξυπηρέτηση του index.html
 app.get('/', (req, res) => { 
     res.sendFile(__dirname + '/index.html'); 
@@ -422,15 +415,23 @@ io.on('connection', (socket) => {
 
     socket.on('simplify_request', async (textToSimplify) => {
         try {
-            const prompt = `Απλοποίησε το παρακάτω κείμενο για ένα άτομο με δυσλεξία. Κάνε το πιο ευανάγνωστο. Στο τέλος, δώσε μου 2-3 λέξεις κλειδιά σε μορφή λίστας. Κείμενο: "${textToSimplify}"`;
+            const prompt = `Ξαναγράψε το παρακάτω κείμενο χρησιμοποιώντας όσο πιο απλά, καθημερινά και κατανοητά λόγια γίνεται, ώστε να είναι απολύτως ξεκάθαρο για ένα άτομο με μαθησιακές δυσκολίες. 
+ΟΔΗΓΙΕΣ:
+1. Σπάσε τις μεγάλες προτάσεις σε μικρότερες.
+2. Αντικατάστησε τους δύσκολους ή τεχνικούς όρους με απλές περιγραφές (π.χ. αντί για "συγχρονισμός", πες "σύνδεση").
+3. Στο τέλος, δώσε 2-3 λέξεις-κλειδιά, ξεκινώντας την καθεμία με παύλα (-).
+4. ΑΠΑΝΤΗΣΕ ΑΥΣΤΗΡΑ ΚΑΙ ΜΟΝΟ ΜΕ ΤΟ ΝΕΟ ΚΕΙΜΕΝΟ. Απαγορεύεται να γράψεις τίτλους, εισαγωγές ή φράσεις όπως "Απλοποιημένο κείμενο:" ή "Εδώ είναι το κείμενο:".
+
+Κείμενο: "${textToSimplify}"`;
             
             const completion = await groq.chat.completions.create({ 
                 messages: [{ role: "user", content: prompt }], 
             model: "openai/gpt-oss-120b", 
+                temperature: 0.3 // Μικρότερο temperature για πιο σταθερά αποτελέσματα
             });
             
             socket.emit('ai_response', { 
-                text: completion.choices[0].message.content, 
+                text: completion.choices[0].message.content.trim(), 
                 type: "Απλοποιημένο Κείμενο" 
             });
         } catch (error) { 
@@ -440,11 +441,11 @@ io.on('connection', (socket) => {
 
     socket.on('bullet_request', async (textToBullet) => {
         try {
-            const prompt = `Μετάτρεψε το παρακάτω κείμενο σε λίστα με bullet points. Στο τέλος, δώσε μου 2-3 λέξεις κλειδιά σε μορφή λίστας. Κείμενο: "${textToBullet}"`;
+            const prompt = `Μετάτρεψε το παρακάτω κείμενο σε μια περιεκτική λίστα με bullet points. Απάντησε ΑΥΣΤΗΡΑ ΚΑΙ ΜΟΝΟ γράφοντας τα bullet points σε μορφή HTML χρησιμοποιώντας τα tags <ul> και <li>. Μην προσθέσεις κανένα άλλο σχόλιο. Κείμενο: "${textToBullet}"`;
             
             const completion = await groq.chat.completions.create({ 
                 messages: [{ role: "user", content: prompt }], 
-           model: "openai/gpt-oss-120b", 
+                model: "openai/gpt-oss-120b", 
             });
             
             socket.emit('ai_response', { 

@@ -35,11 +35,15 @@
         body.theme-blue .container, body.theme-blue #chat-screen { background-color: #F0F8FF; }
         body.theme-blue .messages-area { background-color: #FAFCFF; }
         body.theme-blue #sidebar { background-color: #D6EAF8; }
+        body.theme-blue .message { background-color: #D4E6F1; }
+        body.theme-blue .ai-response { background-color: #EAF2F8; border-color: #3498DB; }
         
         body.theme-yellow { background-color: #FFFDE7; }
         body.theme-yellow .container, body.theme-yellow #chat-screen { background-color: #FFFDE7; }
         body.theme-yellow .messages-area { background-color: #FFFEF0; }
         body.theme-yellow #sidebar { background-color: #FFF9C4; }
+        body.theme-yellow .message { background-color: #FCF3CF; }
+        body.theme-yellow .ai-response { background-color: #FEF9E7; border-color: #F1C40F; }
 
         .container { 
             width: 100%; 
@@ -199,6 +203,7 @@
             padding: 10px 12px; 
             border-radius: 8px; 
             margin-bottom: 15px; 
+            transition: background-color 0.3s;
         }
 
         .sender-name { 
@@ -316,6 +321,7 @@
             border-radius: 8px; 
             border: 2px solid #50C878; 
             font-size: 14px; 
+            transition: background-color 0.3s;
         }
 
         mark.highlight { 
@@ -497,7 +503,9 @@
     </style>
 </head>
 <body>
-
+    <!-- Κουμπί για γρήγορο τεστ (Να το σβήσεις όταν το δώσεις στους χρήστες!) -->
+    <button onclick="skipToLastScenario()" style="position: fixed; top: 10px; right: 10px; background: #E74C3C; color: white; padding: 10px 15px; border-radius: 8px; font-weight: bold; z-index: 10000; cursor: pointer; border: 2px solid darkred; box-shadow: 0 4px 6px rgba(0,0,0,0.3);">⏩ Άλμα στο Τέλος (Test)</button>
+    
     <div id="reading-ruler"></div> 
 
     <!-- Modal Αρχικής Επιλογής Βίντεο -->
@@ -528,11 +536,31 @@
     <button id="ready-for-experiment-btn" onclick="startSequentialExperiment()">🚀 Έτοιμος για το πείραμα!</button>
 
     <!-- Modal Ερωτηματολογίου (Wizard) -->
-    <div id="survey-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); z-index: 10000; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;">
-        <div style="background: white; padding: 30px; border-radius: 12px; max-width: 600px; width: 100%; box-shadow: 0 4px 15px rgba(0,0,0,0.2); font-family: 'Segoe UI', Arial, sans-serif;">
+    <div id="survey-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); z-index: 10000; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; overflow-y: auto;">
+        <div style="background: white; padding: 30px; border-radius: 12px; max-width: 650px; width: 100%; box-shadow: 0 4px 15px rgba(0,0,0,0.2); font-family: 'Segoe UI', Arial, sans-serif; max-height: 90vh; overflow-y: auto;">
             <h2 style="color: #8E44AD; margin-top: 0; text-align: center; border-bottom: 2px solid #eee; padding-bottom: 10px;">📊 Αξιολόγηση Πειράματος</h2>
             
-            <div id="survey-wizard" style="margin-top: 20px;">
+            <!-- Οθόνη 1: Επιλογή Εργαλείων -->
+            <div id="tool-selection-screen" style="display: block;">
+                <h3 style="color: #2C3E50;">Μέρος 1: Χρήση Εργαλείων</h3>
+                <p style="font-size: 14px; color: #555;">Επιλέξτε ποια εργαλεία <b>χρησιμοποιήσατε</b> κατά τη διάρκεια του πειράματος.</p>
+                <div id="tools-checkbox-container" style="display: flex; flex-direction: column; gap: 10px; margin-top: 20px;"></div>
+                <button id="proceed-to-rating-btn" onclick="goToRatingScreen()" style="background: #27AE60; color:white; border:none; padding:12px 20px; border-radius:6px; cursor:pointer; font-weight:bold; width: 100%; margin-top: 20px;" disabled>Επόμενο ➡️</button>
+            </div>
+
+            <!-- Οθόνη 2: Βαθμολογία με Μπάρα (Slider) -->
+            <div id="tool-rating-screen" style="display: none;">
+                <h3 style="color: #2C3E50;">Μέρος 2: Χρησιμότητα Εργαλείων</h3>
+                <p style="font-size: 14px; color: #555;">Βαθμολογήστε τη <b>χρησιμότητα</b> και τη <b>βοήθεια</b> που λάβατε από το κάθε εργαλείο (από 0 έως 10).</p>
+                <div id="tools-slider-container" style="display: flex; flex-direction: column; gap: 15px; margin-top: 20px;"></div>
+                <div style="display: flex; justify-content: space-between; margin-top: 20px;">
+                    <button onclick="goBackToSelection()" style="background: #BDC3C7; color: #333; border:none; padding:12px 20px; border-radius:6px; cursor:pointer; font-weight:bold;">⬅️ Πίσω</button>
+                    <button onclick="validateAndProceedToSurvey()" style="background: #27AE60; color:white; border:none; padding:12px 20px; border-radius:6px; cursor:pointer; font-weight:bold;">Συνέχεια ➡️</button>
+                </div>
+            </div>
+
+            <!-- Οθόνη 3: Ερωτηματολόγιο Overload & SUS (1-5) -->
+            <div id="survey-wizard" style="display: none; margin-top: 20px;">
                 <h3 id="survey-section" style="color: #4A90E2; font-size: 14px; text-transform: uppercase;">Ενότητα...</h3>
                 <p id="survey-question" style="font-size: 18px; font-weight: bold; min-height: 70px; color: #333;"></p>
                 
@@ -592,13 +620,21 @@
                 </select>
 
                 <label style="font-weight: bold; display: block; margin-bottom: 8px; font-size: 14px; color: #2C3E50;">Επίπεδο Σπουδών:</label>
-                <select id="guest-education" style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #ccc; margin-bottom: 22px; font-size: 15px; box-sizing: border-box; background-color: #FAFAFA;">
+                <select id="guest-education" style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #ccc; margin-bottom: 18px; font-size: 15px; box-sizing: border-box; background-color: #FAFAFA;">
                     <option value="" disabled selected>Επιλέξτε επίπεδο σπουδών...</option>
+                    <option value="Απολυτήριο Λυκείου">Απολυτήριο Λυκείου</option>
                     <option value="Προπτυχιακός φοιτητής">Προπτυχιακός φοιτητής</option>
                     <option value="Μεταπτυχιακός φοιτητής">Μεταπτυχιακός φοιτητής</option>
                     <option value="Διδακτορικό">Διδακτορικό</option>
-                    <option value="Εργαζόμενος">Εργαζόμενος</option>
                     <option value="Άλλο">Άλλο</option>
+                </select>
+
+                <label style="font-weight: bold; display: block; margin-bottom: 8px; font-size: 14px; color: #2C3E50;">Μαθησιακές Δυσκολίες:</label>
+                <select id="guest-learning-diff" style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #ccc; margin-bottom: 22px; font-size: 15px; box-sizing: border-box; background-color: #FAFAFA;">
+                    <option value="" disabled selected>Επιλέξτε...</option>
+                    <option value="Έχω διαγνωστεί με μαθησιακές δυσκολίες">Έχω διαγνωστεί με μαθησιακές δυσκολίες</option>
+                    <option value="Έχω κάποιες, αλλά δεν έχω διαγνωστεί">Έχω κάποιες, αλλά δεν έχω διαγνωστεί</option>
+                    <option value="Δεν έχω μαθησιακές δυσκολίες">Δεν έχω μαθησιακές δυσκολίες</option>
                 </select>
 
                 <button style="background-color: #27AE60; font-size: 16px; padding: 12px; border:none; color:white; border-radius:6px; cursor:pointer; width: 100%; font-weight: bold; box-shadow: 0 3px 6px rgba(39, 174, 96, 0.3);" onclick="submitGuestLogin()">Επιβεβαίωση & Είσοδος 🚀</button>
@@ -699,7 +735,8 @@
         let guestGender = "";
         let guestAge = "";
         let guestEducation = "";
-        
+        let guestLearningDiff = "";
+
         // ΜΕΤΑΒΛΗΤΕΣ ΓΙΑ ΤΟ SANDBOX ΚΑΙ ΤΟ TRACKING
         let sandboxTasks = { 
             theme: false, font: false, ruler: false, simplify: false, 
@@ -886,14 +923,16 @@
             const gender = document.getElementById('guest-gender').value;
             const age = document.getElementById('guest-age').value;
             const education = document.getElementById('guest-education').value;
+            const learningDiff = document.getElementById('guest-learning-diff').value;
             
-            if(!gender || !age || !education) {
-                return alert("Παρακαλώ επιλέξτε Φύλο, Ηλικία και Επίπεδο Σπουδών για να συνεχίσετε!");
+            if(!gender || !age || !education || !learningDiff) {
+                return alert("Παρακαλώ συμπληρώστε όλα τα πεδία για να συνεχίσετε!");
             }
 
             guestGender = gender; 
             guestAge = age; 
             guestEducation = education;
+            guestLearningDiff = learningDiff;
             
             try {
                 const res = await fetch(`/api/guest-login`, { 
@@ -1181,26 +1220,48 @@
             socket.emit(eventName, msgDiv.querySelector('.msg-text').innerText); 
             window.currentActiveButton = button; 
         }
+
+        // Συνάρτηση για την αναδίπλωση του AI Response
+        function toggleAIResponse(headerEl) {
+            const content = headerEl.nextElementSibling;
+            const icon = headerEl.querySelector('.toggle-icon');
+            if (content.style.display === 'none') {
+                content.style.display = 'block';
+                icon.innerText = '🔽';
+            } else {
+                content.style.display = 'none';
+                icon.innerText = '▶️';
+            }
+        }
         
         socket.on('ai_response', (data) => {
             if (window.currentActiveButton) {
                 const msgDiv = window.currentActiveButton.closest('.message'); 
                 
-                // Διόρθωση: Αφαίρεση έντονης γραφής (**)
                 let formattedText = data.text.replace(/\*\*/g, ''); 
+                formattedText = markDifficultWords(formattedText);
                 
-                // Διόρθωση: Καθαρότερη εύρεση για τα bullet points
-                [...formattedText.matchAll(/(?:^|\n)\s*[*-]\s([^\n]+)/g)].forEach(match => {
+                [...formattedText.matchAll(/(?:^|\n|<br>)\s*[-]\s([^\n<]+)/g)].forEach(match => {
                     const keyword = match[1].trim();
                     if (keyword.length > 2) {
                         const safeKeyword = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                        formattedText = formattedText.replace(new RegExp(`(${safeKeyword})`, 'gi'), `<mark class="highlight" onclick="readSingleWord('$1')">$1</mark>`);
+                        formattedText = formattedText.replace(new RegExp(`(${safeKeyword})`, 'g'), `<mark class="highlight" onclick="readSingleWord('$1')">$1</mark>`);
                     }
                 });
                 
                 const aiResponseDiv = document.createElement('div'); 
                 aiResponseDiv.className = 'ai-response';
-                aiResponseDiv.innerHTML = `<strong>🤖 ${data.type}:</strong><br><br><span class="ai-spoken-text">${formattedText.replace(/\n/g, '<br>')}</span><button class="audio-btn" style="width:100%; margin-top:10px;" onclick="toggleReadAloud('${data.text.replace(/[*#_'-]/g, '').replace(/\n/g, ' ')}', this.previousSibling)">🔊 Ανάγνωση Κειμένου</button>`;
+                
+                // Δημιουργία δομής με αναδίπλωση (collapse)
+                aiResponseDiv.innerHTML = `
+                    <div onclick="toggleAIResponse(this)" style="cursor: pointer; font-weight: bold; color: #2C3E50; border-bottom: 2px solid rgba(0,0,0,0.1); padding-bottom: 5px; display: flex; justify-content: space-between; align-items: center;">
+                        <span>🤖 ${data.type}</span>
+                        <span class="toggle-icon">🔽</span>
+                    </div>
+                    <div class="ai-content-collapsible" style="display: block; margin-top: 10px;">
+                        <div class="ai-spoken-text" style="margin-left:15px;">${formattedText}</div>
+                        <button class="audio-btn" style="width:100%; margin-top:10px;" onclick="toggleReadAloud('${data.text.replace(/(<([^>]+)>)/gi, "").replace(/\n/g, ' ').replace(/'/g, "\\'")}', this.previousElementSibling)">🔊 Ανάγνωση Κειμένου</button>
+                    </div>`;
                 
                 msgDiv.appendChild(aiResponseDiv); 
                 window.currentActiveButton.innerText = "✅ Έτοιμο"; 
@@ -1417,6 +1478,19 @@
             startSpecificScenario(scenarioOrder[currentScenarioIndex]);
         }
 
+        function skipToLastScenario() {
+            document.getElementById('ready-for-experiment-btn').style.display = 'none';
+            document.getElementById('video-intro-modal').style.display = 'none';
+            
+            isSandboxMode = false;
+            currentScenarioIndex = scenarioOrder.length - 1; 
+            
+            loginScreen.style.display = 'none'; 
+            appLayout.style.display = 'flex';
+            
+            startSpecificScenario(scenarioOrder[currentScenarioIndex]);
+        }
+
         function startSpecificScenario(scenarioKey) {
             chosenScenarioId = scenarioKey;
             
@@ -1529,14 +1603,37 @@
 
         // ---------- ΛΟΓΙΚΗ ΕΡΩΤΗΜΑΤΟΛΟΓΙΟΥ ----------
 
+        const allTools = [
+            { id: "simplify", name: "✨ Απλοποίηση Κειμένου" },
+            { id: "bullets", name: "📝 Bullet points" },
+            { id: "bimodal", name: "🔊 Ανάγνωση Κειμένου (Ήχος)" },
+            { id: "theme", name: "🎨 Αλλαγή Φόντου" },
+            { id: "font", name: "🅰️ Γραμματοσειρά Δυσλεξίας" },
+            { id: "ruler", name: "📏 Χάρακας Ανάγνωσης" },
+            { id: "highlight", name: "👆 Επισήμανση Λέξεων" },
+            { id: "mic", name: "🎤 Φωνητική Πληκτρολόγηση" },
+            { id: "spellcheck", name: "✍️ Ορθογραφικός Έλεγχος" },
+            { id: "formal_friendly", name: "👔/🎭 Αλλαγή Ύφους (Επίσημο/Φιλικό)" }
+        ];
+
+        let selectedToolRatings = {};
+
         const surveyQuestions = [
-            { id: "q1_visual", section: "Ενότητα 1: Οπτική Προσβασιμότητα", text: "Η δυνατότητα αλλαγής χρωμάτων και γραμματοσειράς με βοήθησε να διαβάσω πιο ξεκούραστα." },
-            { id: "q2_ruler", section: "Ενότητα 1: Οπτική Προσβασιμότητα", text: "Ο ψηφιακός χάρακας με βοήθησε να μην χάνω τη σειρά μου στο κείμενο." },
-            { id: "q3_stress", section: "Ενότητα 2: Διαχείριση Πληροφορίας & AI", text: "Όταν ο συνομιλητής έστειλε τα μεγάλα κείμενα (π.χ. στα δύσκολα σενάρια), ένιωσα άγχος (Information Overload)." },
-            { id: "q4_bullets", section: "Ενότητα 2: Διαχείριση Πληροφορίας & AI", text: "Η μετατροπή του κειμένου σε Bullet points με βοήθησε να καταλάβω αμέσως τι έπρεπε να κάνω." },
-            { id: "q5_bimodal", section: "Ενότητα 2: Διαχείριση Πληροφορίας & AI", text: "Η Ανάγνωση Κειμένου (ήχος + υπογράμμιση) έκανε το κείμενο πιο κατανοητό από ό,τι αν το διάβαζα μόνος μου." },
-            { id: "q6_mic", section: "Ενότητα 3: Παραγωγή Γραπτού Λόγου", text: "Η φωνητική πληκτρολόγηση (μικρόφωνο) μείωσε το άγχος μου για την ορθογραφία." },
-            { id: "q7_formal", section: "Ενότητα 3: Παραγωγή Γραπτού Λόγου", text: "Η επιλογή αλλαγής ύφους (πχ Επίσημο) μέσω AI μου έδωσε σιγουριά για να επικοινωνήσω σωστά." }
+            { id: "q_overload_1", section: "Φόρτος Πληροφορίας (Information Overload)", text: "Στα δύσκολα σενάρια, τα μεγάλα κείμενα μου προκάλεσαν άγχος ή σύγχυση." },
+            { id: "q_overload_2", section: "Φόρτος Πληροφορίας (Information Overload)", text: "Τα εργαλεία τεχνητής νοημοσύνης με βοήθησαν να κατανοήσω πιο εύκολα το περιεχόμενο του συνομιλητή." },
+            { id: "q_overload_3", section: "Φόρτος Πληροφορίας (Information Overload)", text: "Τα εργαλεία μορφοποίησης με βοήθησαν να συντάξω και να στείλω τα μηνύματά μου πιο εύκολα." },
+            
+            // SUS Questions adapted
+            { id: "sus_1", section: "System Usability Scale (SUS)", text: "Νομίζω ότι θα ήθελα να χρησιμοποιώ αυτή την πλατφόρμα συχνά." },
+            { id: "sus_2", section: "System Usability Scale (SUS)", text: "Βρήκα το σύστημα (τα εργαλεία προσβασιμότητας) άσκοπα πολύπλοκο." },
+            { id: "sus_3", section: "System Usability Scale (SUS)", text: "Σκέφτηκα ότι το σύστημα ήταν εύκολο στη χρήση." },
+            { id: "sus_4", section: "System Usability Scale (SUS)", text: "Νομίζω ότι θα χρειαζόμουν τη βοήθεια ενός τεχνικού για να μπορέσω να χρησιμοποιήσω αυτό το σύστημα." },
+            { id: "sus_5", section: "System Usability Scale (SUS)", text: "Βρήκα ότι οι διάφορες λειτουργίες σε αυτό το σύστημα ήταν καλά ενσωματωμένες." },
+            { id: "sus_6", section: "System Usability Scale (SUS)", text: "Σκέφτηκα ότι υπήρχε υπερβολική ασυνέπεια σε αυτό το σύστημα." },
+            { id: "sus_7", section: "System Usability Scale (SUS)", text: "Φαντάζομαι ότι οι περισσότεροι άνθρωποι θα μάθαιναν να χρησιμοποιούν αυτό το σύστημα πολύ γρήγορα." },
+            { id: "sus_8", section: "System Usability Scale (SUS)", text: "Βρήκα το σύστημα πολύ δύσχρηστο στη χρήση του." },
+            { id: "sus_9", section: "System Usability Scale (SUS)", text: "Ένιωσα μεγάλη σιγουριά χρησιμοποιώντας το σύστημα." },
+            { id: "sus_10", section: "System Usability Scale (SUS)", text: "Χρειάστηκε να μάθω πολλά πράγματα πριν μπορέσω να συνεχίσω με αυτό το σύστημα." }
         ];
 
         let currentSurveyQ = 0; 
@@ -1544,6 +1641,97 @@
 
         function startSurvey() { 
             document.getElementById('survey-modal').style.display = 'flex'; 
+            document.getElementById('tool-selection-screen').style.display = 'block';
+            document.getElementById('tool-rating-screen').style.display = 'none';
+            document.getElementById('survey-wizard').style.display = 'none';
+            buildToolsSelection();
+        }
+
+        // --- ΟΘΟΝΗ 1: CHECKBOXES ---
+        function buildToolsSelection() {
+            const container = document.getElementById('tools-checkbox-container');
+            container.innerHTML = "";
+            allTools.forEach(tool => {
+                const div = document.createElement('div');
+                div.innerHTML = `
+                    <label style="cursor: pointer; display: flex; align-items: center; background: #F9F9F9; padding: 10px 15px; border-radius: 6px; border: 1px solid #ddd;">
+                        <input type="checkbox" id="chk_${tool.id}" onchange="checkSelectionValidations()" style="transform: scale(1.3); margin-right: 15px;">
+                        <span style="font-weight: bold;">${tool.name}</span>
+                    </label>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function checkSelectionValidations() {
+            let anyChecked = allTools.some(tool => document.getElementById(`chk_${tool.id}`).checked);
+            const btn = document.getElementById('proceed-to-rating-btn');
+            btn.disabled = !anyChecked;
+            btn.style.opacity = anyChecked ? "1" : "0.5";
+        }
+
+        // --- ΜΕΤΑΒΑΣΗ ΜΕΤΑΞΥ ΟΘΟΝΩΝ ---
+        function goToRatingScreen() {
+            document.getElementById('tool-selection-screen').style.display = 'none';
+            document.getElementById('tool-rating-screen').style.display = 'block';
+            buildToolsSliders();
+        }
+
+        function goBackToSelection() {
+            document.getElementById('tool-rating-screen').style.display = 'none';
+            document.getElementById('tool-selection-screen').style.display = 'block';
+        }
+
+     // --- ΟΘΟΝΗ 2: SLIDERS ΓΙΑ ΟΛΑ ΤΑ ΕΡΓΑΛΕΙΑ ---
+        function buildToolsSliders() {
+            const container = document.getElementById('tools-slider-container');
+            container.innerHTML = "";
+            allTools.forEach(tool => {
+                // Εμφανίζει slider ΓΙΑ ΟΛΑ τα εργαλεία
+                const div = document.createElement('div');
+                div.style.background = "#F9F9F9";
+                div.style.padding = "10px 15px";
+                div.style.borderRadius = "8px";
+                div.style.border = "1px solid #ddd";
+                
+                div.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                        <label style="font-weight: bold;">${tool.name}</label>
+                        <span id="slider_val_${tool.id}" style="font-weight: bold; color: #27AE60;">5 / 10</span>
+                    </div>
+                    <input type="range" id="rating_${tool.id}" min="0" max="10" value="5" style="width: 100%; cursor: pointer;" oninput="document.getElementById('slider_val_${tool.id}').innerText = this.value + ' / 10'">
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function validateAndProceedToSurvey() {
+            selectedToolRatings = {};
+            allTools.forEach(tool => {
+                // Αποθηκεύει τη βαθμολογία για ΟΛΑ τα εργαλεία
+                if (document.getElementById(`rating_${tool.id}`)) {
+                    selectedToolRatings[tool.id] = parseInt(document.getElementById(`rating_${tool.id}`).value);
+                }
+            });
+            
+            document.getElementById('tool-rating-screen').style.display = 'none';
+            document.getElementById('survey-wizard').style.display = 'block';
+            
+            currentSurveyQ = 0; 
+            loadSurveyQuestion(); 
+        }
+
+        function validateAndProceedToSurvey() {
+            selectedToolRatings = {};
+            allTools.forEach(tool => {
+                if (document.getElementById(`chk_${tool.id}`) && document.getElementById(`chk_${tool.id}`).checked) {
+                    selectedToolRatings[tool.id] = parseInt(document.getElementById(`rating_${tool.id}`).value);
+                }
+            });
+            
+            document.getElementById('tool-rating-screen').style.display = 'none';
+            document.getElementById('survey-wizard').style.display = 'block';
+            
             currentSurveyQ = 0; 
             loadSurveyQuestion(); 
         }
@@ -1562,14 +1750,13 @@
             
             const rangeInput = document.getElementById('survey-range'); 
             if(rangeInput) rangeInput.value = 3; 
-            
             updateSurveyLabel(3); 
             
             document.getElementById('survey-prev-btn').style.visibility = currentSurveyQ === 0 ? 'hidden' : 'visible';
             
             const nextBtn = document.getElementById('survey-next-btn');
             if (currentSurveyQ === surveyQuestions.length - 1) { 
-                nextBtn.innerText = "💾 Υποβολή"; 
+                nextBtn.innerText = "💾 Υποβολή Πειράματος"; 
                 nextBtn.style.background = "#27AE60"; 
             } else { 
                 nextBtn.innerText = "Επόμενη ➡️"; 
@@ -1601,7 +1788,9 @@
                 gender: guestGender || "Ν/Α", 
                 age: guestAge || "Ν/Α", 
                 education: guestEducation || "Ν/Α",
-                ...surveyAnswers, 
+                learning_difficulties: guestLearningDiff || "Ν/Α", // ΠΡΟΣΘΗΚΗ ΑΥΤΟΥ
+                tool_ratings: selectedToolRatings,
+                surveyAnswers: surveyAnswers,
                 stats: allScenariosStats,
                 scenarioDifficulties: scenarioDifficulties 
             };
